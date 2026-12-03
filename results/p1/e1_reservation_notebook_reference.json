@@ -1,0 +1,11 @@
+{
+  "HYP-3": {
+    "reserve_on_deadlocks": 1,
+    "reserve_on_mean_J": 2.46
+  },
+  "Konkan": {
+    "reserve_off_deadlocks": 10,
+    "reserve_on_deadlocks": 0,
+    "reserve_on_mean_J": 27.47
+  }
+}

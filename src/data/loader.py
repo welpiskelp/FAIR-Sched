@@ -201,7 +201,8 @@ def line_order(sections: tuple[Section, ...] | list[Section]) -> list[str]:
 # Loading
 # --------------------------------------------------------------------------- #
 
-def load_timetable(path: Path, start: datetime) -> tuple[TimetableRow, ...]:
+def load_timetable(path: Path, start: datetime, check_constant_columns: bool = True
+                   ) -> tuple[TimetableRow, ...]:
     header, raw_rows = _read_csv(path)
     if tuple(header) != TIMETABLE_COLUMNS:
         raise DataValidationError(f"{path.name}: unexpected columns {header}")
@@ -209,7 +210,7 @@ def load_timetable(path: Path, start: datetime) -> tuple[TimetableRow, ...]:
     for i, r in enumerate(raw_rows):
         where = f"{path.name} row {i + 2}"
         for col, expected in CONSTANT_COLUMNS.items():
-            if r[col] != expected:
+            if check_constant_columns and r[col] != expected:
                 raise DataValidationError(
                     f"{where}: column {col} is {r[col]!r}, expected constant {expected!r}")
         arr_t, dep_t = parse_time(r["TTArrTime"]), parse_time(r["TTDepTime"])
@@ -228,11 +229,13 @@ def load_timetable(path: Path, start: datetime) -> tuple[TimetableRow, ...]:
 
 
 def load_corridor(name: str = "Konkan", data_root: Path | str = DATA_ROOT,
-                  perturbed: int | None = None) -> Corridor:
+                  perturbed: int | None = None, check_constant_columns: bool = True) -> Corridor:
     """Load a corridor read-only and validate it.
 
     ``perturbed=k`` loads ``perturbed_timetables/<name>-Timetable-<k>.csv``
     instead of the base timetable (decision D3: replication checks only).
+    ``check_constant_columns=False`` is for test fixtures only (HYP-3's
+    perturbed timetables use the ``Loop`` column); Konkan is always checked.
     """
     base = Path(data_root) / name
     cnf_path = base / f"{name}.cnf"
@@ -247,7 +250,7 @@ def load_corridor(name: str = "Konkan", data_root: Path | str = DATA_ROOT,
                      for r in st_rows)
     _, sc_rows = _read_csv(sc_path)
     sections = tuple(Section(r["Station1"], r["Station2"], int(r["Capc"])) for r in sc_rows)
-    timetable = load_timetable(tt_path, cfg.start_time)
+    timetable = load_timetable(tt_path, cfg.start_time, check_constant_columns)
 
     corridor = Corridor(name=name, config=cfg, stations=stations, sections=sections,
                         timetable=timetable, timetable_path=tt_path,

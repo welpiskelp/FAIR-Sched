@@ -1,0 +1,9 @@
+corridor,reservation,policy,runs,deadlocks,mean_J_min_completed,checker_violations,guard_rejections,all_replays_identical
+Konkan,False,greedy_dispatcher,10,10,,0,0,True
+Konkan,False,per_train_always_move,10,10,,0,385003,True
+Konkan,True,greedy_dispatcher,10,0,27.47,0,0,True
+Konkan,True,per_train_always_move,10,0,27.47,0,61633,True
+HYP-3,False,greedy_dispatcher,10,0,1.87,0,0,True
+HYP-3,False,per_train_always_move,10,0,1.87,0,5330,True
+HYP-3,True,greedy_dispatcher,10,1,2.46,0,0,True
+HYP-3,True,per_train_always_move,10,1,2.46,0,23433,True
