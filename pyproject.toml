@@ -1,0 +1,17 @@
+[project]
+name = "fair-rail"
+version = "0.0.1"
+description = "FAIR-Rail: do dispatch policies starve trains on a single-track corridor? (simulation study)"
+requires-python = ">=3.11"
+# P0 needs only the standard library at runtime. Later phases add their
+# dependencies here, pinned in requirements.txt and requirements-lock.txt
+# when they are first installed.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

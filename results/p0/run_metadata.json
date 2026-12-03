@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "C:\\Users\\HP\\Desktop\\Final Year Projects\\FAIR-Sched\\experiments\\p0_data_validation.py"
+  ],
+  "config": {
+    "corridor": "Konkan",
+    "script": "experiments/p0_data_validation.py"
+  },
+  "created_utc": "2026-12-03T20:16:24+00:00",
+  "data_hashes": {
+    "data/Konkan/Konkan-Section-Data.csv": "2d1eb8ceb52b018517c41799a58114981e924600df613ded8648a4f6e51f9842",
+    "data/Konkan/Konkan-Station-Data.csv": "1905afa26343fee3d2f6fca257891d3a7165a34ebdc0e4399d14d5af6d716ebe",
+    "data/Konkan/Konkan-Timetable.csv": "f0f2f1547f1ad055bc6ac980160ca9210c3228cb9bbf0fbe1b786676552d4530",
+    "data/Konkan/Konkan.cnf": "ca2cb98c88683d66585c50ee27031789b5efa85a5eb95cf887dcb623105e55f3",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-1.csv": "ea32f8919fd64043803d145bf4af6ab6490800af311c81ba936f9282f06ecb9d",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-10.csv": "8222fa09f96980c980ccba243c82c01aa26f1e8e1b464c824a63b676f3189ac8",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-2.csv": "f49b847093bcc6be78e9428a7f7049e4da31660188bc6ca37a064f4ce3091151",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-3.csv": "c23ae17ab6e9793c2993968bbce5a842bd1b959210ec9575be47529ebe8d6302",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-4.csv": "fb2ca01532a3d5e719e1a2f1ac39145bc7977b0d829788b7ada9867ee160c797",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-5.csv": "f8f8d050429105a248179eb4fb4dfd49a608eb1cced79f11ec54e8a55ec716da",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-6.csv": "83b288a68a7510202133e90599cab42241b6908278a527806a1680a26a9e1ba4",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-7.csv": "66656e3e6b762f4c6db876540d0176df83e499f0eb0f0ba9c60f4156ad802b57",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-8.csv": "a1b9f81b5ec6e16419dd514143cb10735a8ad2a91c774d02aa337b6e7efbc0d1",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-9.csv": "997f1819e3a5af2ff96097bf3a8459a78e6113fa184f1c6b1c34144159063e4e"
+  },
+  "git": {
+    "commit": "d83667d3bee48860f7137ab5d0c6e55779e4dff7",
+    "dirty": true
+  },
+  "label": "simulation, synthetic",
+  "packages": {
+    "pytest": "8.3.4",
+    "python": "3.13.11"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "scenario_id": null,
+  "seed": null
+}

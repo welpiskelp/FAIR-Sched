@@ -1,0 +1,267 @@
+{
+  "analysed_trains": 81,
+  "cnf": {
+    "deadlock_patience": "100",
+    "sections": "58",
+    "sections_file": "Konkan-Section-Data.csv",
+    "start_time": "2016-04-15  11:15:00",
+    "stations": "59",
+    "stations_file": "Konkan-Station-Data.csv",
+    "timetable_file": "Konkan-Timetable.csv",
+    "trains": "85"
+  },
+  "cnf_start_time_parsed": "2016-04-15 11:15:00",
+  "conflicts": {
+    "free_flow_min": {
+      "section_excess_entries": 533,
+      "section_excess_minutes": 4606,
+      "section_opposing_pairs": 327,
+      "section_pairs": 585,
+      "sections_with_conflict": 58,
+      "station_excess_entries": 0,
+      "station_excess_minutes": 0,
+      "stations_with_conflict": 0
+    },
+    "free_flow_min_pass_holds_1min": {
+      "section_excess_entries": 533,
+      "section_excess_minutes": 4606,
+      "section_opposing_pairs": 327,
+      "section_pairs": 585,
+      "sections_with_conflict": 58,
+      "station_excess_entries": 0,
+      "station_excess_minutes": 0,
+      "stations_with_conflict": 0
+    },
+    "free_flow_min_tt": {
+      "section_excess_entries": 458,
+      "section_excess_minutes": 3171,
+      "section_opposing_pairs": 290,
+      "section_pairs": 496,
+      "sections_with_conflict": 58,
+      "station_excess_entries": 0,
+      "station_excess_minutes": 0,
+      "stations_with_conflict": 0
+    },
+    "timetable": {
+      "section_excess_entries": 401,
+      "section_excess_minutes": 3065,
+      "section_opposing_pairs": 299,
+      "section_pairs": 428,
+      "sections_with_conflict": 58,
+      "station_excess_entries": 0,
+      "station_excess_minutes": 0,
+      "stations_with_conflict": 0
+    },
+    "timetable_pass_holds_1min": {
+      "section_excess_entries": 401,
+      "section_excess_minutes": 3065,
+      "section_opposing_pairs": 299,
+      "section_pairs": 428,
+      "sections_with_conflict": 58,
+      "station_excess_entries": 0,
+      "station_excess_minutes": 0,
+      "stations_with_conflict": 0
+    }
+  },
+  "corridor": "Konkan",
+  "counts": {
+    "sections": 58,
+    "stations": 59,
+    "timetable_rows": 2709,
+    "trains": 85
+  },
+  "counts_match_cnf": true,
+  "data_unchanged_after_loading": true,
+  "direction_counts": {
+    "down": 40,
+    "up": 41
+  },
+  "entry_hours": {
+    "0": 2,
+    "2": 1,
+    "3": 2,
+    "5": 8,
+    "6": 4,
+    "7": 1,
+    "8": 6,
+    "9": 3,
+    "10": 2,
+    "11": 3,
+    "12": 2,
+    "13": 6,
+    "14": 9,
+    "15": 5,
+    "16": 1,
+    "17": 3,
+    "18": 6,
+    "19": 7,
+    "20": 2,
+    "21": 1,
+    "22": 4,
+    "23": 3
+  },
+  "excluded_trains": [
+    {
+      "reason": "single record: never moves (D1)",
+      "stations": [
+        "stn01"
+      ],
+      "train_id": 30051
+    },
+    {
+      "reason": "single record: never moves (D1)",
+      "stations": [
+        "stn01"
+      ],
+      "train_id": 30052
+    },
+    {
+      "reason": "single record: never moves (D1)",
+      "stations": [
+        "stn01"
+      ],
+      "train_id": 30053
+    },
+    {
+      "reason": "single record: never moves (D1)",
+      "stations": [
+        "stn01"
+      ],
+      "train_id": 30054
+    }
+  ],
+  "label": "simulation, synthetic",
+  "line": "stn01 ... stn59 (59 stations, linear)",
+  "n_sections_per_train": {
+    "max": 58,
+    "mean": 32.4,
+    "median": 27,
+    "min": 1,
+    "n": 81,
+    "q1": 9.0,
+    "q3": 58.0
+  },
+  "priorities": {
+    "1": 85
+  },
+  "run_time": {
+    "by_stop_pattern": {
+      "pass->pass": {
+        "n": 1453,
+        "pct_tt_lt_min": 58.7
+      },
+      "pass->stop": {
+        "n": 386,
+        "pct_tt_lt_min": 64.8
+      },
+      "stop->pass": {
+        "n": 387,
+        "pct_tt_lt_min": 62.8
+      },
+      "stop->stop": {
+        "n": 398,
+        "pct_tt_lt_min": 73.6
+      }
+    },
+    "diff_tt_minus_min": {
+      "max": 72,
+      "mean": -1.07,
+      "median": -1.0,
+      "min": -18,
+      "n": 2624,
+      "q1": -4.0,
+      "q3": 1.0
+    },
+    "examples_tt_lt_min": [
+      {
+        "MinRunTime": 14,
+        "TTRunTime": 10,
+        "arr": "2016-04-16 05:10:00",
+        "dep": "2016-04-16 05:00:00",
+        "from": "stn28",
+        "to": "stn27",
+        "train_id": 30001
+      },
+      {
+        "MinRunTime": 24,
+        "TTRunTime": 18,
+        "arr": "2016-04-16 06:10:00",
+        "dep": "2016-04-16 05:52:00",
+        "from": "stn25",
+        "to": "stn24",
+        "train_id": 30001
+      },
+      {
+        "MinRunTime": 21,
+        "TTRunTime": 19,
+        "arr": "2016-04-16 06:31:00",
+        "dep": "2016-04-16 06:12:00",
+        "from": "stn24",
+        "to": "stn23",
+        "train_id": 30001
+      }
+    ],
+    "halts": {
+      "min_halt_values": {
+        "0": 1903,
+        "1": 473,
+        "2": 236,
+        "3": 3,
+        "4": 1,
+        "5": 59,
+        "10": 34
+      },
+      "rows": 2709,
+      "tt_halt_eq_min_halt_rows": 2709
+    },
+    "last_row_min_run_values": {
+      "0": 85
+    },
+    "last_row_tt_run_values": {
+      "0": 85
+    },
+    "pct_rows_tt_lt_min": 60.5,
+    "pct_traversals_tt_lt_min": 62.5,
+    "pct_tt_lt_min_shift_next_row": 59.3,
+    "pct_tt_lt_min_shift_prev_row": 57.6,
+    "pct_tt_run_equals_next_arr_minus_dep": 100.0,
+    "rows_tt_lt_min": 1639,
+    "section_direction_groups": 116,
+    "section_direction_groups_min_run_varies": 116,
+    "section_direction_groups_with_2plus_trains": 116,
+    "train_ratio_tt_over_min": {
+      "max": 2.25,
+      "mean": 0.96,
+      "median": 0.928,
+      "min": 0.667,
+      "n": 81,
+      "q1": 0.8905000000000001,
+      "q3": 0.976
+    },
+    "train_speed_factor_between_train_sd": 0.291,
+    "train_speed_factor_range": [
+      0.802,
+      2.125
+    ],
+    "train_speed_factor_within_train_sd": 0.032,
+    "traversals": 2624,
+    "traversals_tt_eq_min": 302,
+    "traversals_tt_gt_min": 683,
+    "traversals_tt_lt_min": 1639,
+    "tt_run_equals_next_arr_minus_dep": 2624
+  },
+  "section_capacity_counts": {
+    "1": 58
+  },
+  "station_capacity_counts": {
+    "2": 26,
+    "3": 28,
+    "4": 3,
+    "6": 2
+  },
+  "timespan": [
+    "2016-04-15 11:15:00",
+    "2016-04-17 12:54:00"
+  ],
+  "timespan_hours": 49.65
+}

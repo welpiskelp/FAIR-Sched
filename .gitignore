@@ -1,3 +1,13 @@
 requirements.md
 project_plan.md
 
+
+# Python / environments
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Per-run outputs (P1 onward); curated results such as results/p0/ are tracked
+results/runs/
+mlruns/

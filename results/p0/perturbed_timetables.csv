@@ -1,0 +1,11 @@
+k,same_train_station_keys,same_routes,rows,row_order_same,pct_rows_time_changed,rows_min_times_changed,moving_trains_prio1,moving_trains_prio2,moving_trains_prio3
+1,True,True,2709,False,96.8,0,4,27,50
+2,True,True,2709,False,93.4,0,4,27,50
+3,True,True,2709,False,96.8,0,4,27,50
+4,True,True,2709,False,94.7,0,4,27,50
+5,True,True,2709,False,99.0,0,4,27,50
+6,True,True,2709,False,92.2,0,4,27,50
+7,True,True,2709,False,93.4,0,4,27,50
+8,True,True,2709,False,95.3,0,4,27,50
+9,True,True,2709,False,94.9,0,4,27,50
+10,True,True,2709,False,97.5,0,4,27,50

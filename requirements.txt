@@ -1,0 +1,5 @@
+# Pinned direct dependencies. Full resolved set: requirements-lock.txt.
+# P0 runtime uses only the Python standard library (Python >= 3.11; developed on 3.13).
+# Later phases add pinned entries here when first installed
+# (numpy, pandas, gymnasium, stable-baselines3, sb3-contrib, ortools, matplotlib).
+pytest==8.3.4
