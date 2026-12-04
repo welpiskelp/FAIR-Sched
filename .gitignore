@@ -11,3 +11,6 @@ __pycache__/
 # Per-run outputs (P1 onward); curated results such as results/p0/ are tracked
 results/runs/
 mlruns/
+
+# PPO final checkpoints (the selected best_model.zip is tracked)
+results/p3/ppo/*/final_model.zip

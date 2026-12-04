@@ -20,7 +20,7 @@ from pathlib import Path
 from src.data.loader import REPO_ROOT, hash_files
 
 TRACKED_PACKAGES = ("numpy", "pandas", "pytest", "gymnasium", "stable-baselines3",
-                    "sb3-contrib", "ortools", "mlflow", "matplotlib")
+                    "sb3-contrib", "torch", "ortools", "mlflow", "matplotlib")
 
 
 def git_state(repo: Path = REPO_ROOT) -> dict[str, object]:

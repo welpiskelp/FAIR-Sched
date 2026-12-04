@@ -1,5 +1,12 @@
 # Pinned direct dependencies. Full resolved set: requirements-lock.txt.
 # P0 runtime uses only the Python standard library (Python >= 3.11; developed on 3.13).
-# Later phases add pinned entries here when first installed
-# (numpy, pandas, gymnasium, stable-baselines3, sb3-contrib, ortools, matplotlib).
+# torch is the CPU build: pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
 pytest==8.3.4
+numpy==2.5.5
+pandas==3.1.2
+ortools==9.15.6755            # P2: CP-SAT reference schedule
+gymnasium==1.4.0              # P3: shared env
+stable-baselines3==2.9.2      # P3: PPO
+sb3-contrib==2.9.2            # P3: MaskablePPO
+torch==2.15.0                 # P3: CPU build (see above)
+matplotlib==3.11.2            # figures
