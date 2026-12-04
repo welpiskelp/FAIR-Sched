@@ -1,0 +1,76 @@
+{
+  "argv": [
+    "C:\\Users\\HP\\Desktop\\Final Year Projects\\FAIR-Sched\\experiments\\p2_deadlock_avoidance.py"
+  ],
+  "config": {
+    "drivers": [
+      "greedy_critical_first",
+      "greedy_train_index",
+      "greedy_random",
+      "per_train_always_move"
+    ],
+    "p1_reservation": {
+      "deadlock_patience": 100,
+      "gridlock_check": false,
+      "headway_s": 60,
+      "hold_step_s": 60,
+      "horizon_s": null,
+      "reservation": true
+    },
+    "study_reservation_gridlock": {
+      "deadlock_patience": 100,
+      "gridlock_check": true,
+      "headway_s": 60,
+      "hold_step_s": 60,
+      "horizon_s": null,
+      "reservation": true
+    }
+  },
+  "created_utc": "2026-12-04T08:51:07+00:00",
+  "data_hashes": {
+    "data/HYP-3/HYP-3-Junction-Data.csv": "604f0e1c4ba5b002f9039269255450433bc3252b5d8002c03be9ddabb4a52257",
+    "data/HYP-3/HYP-3-Section-Data.csv": "7ca0d5fff8024c93d4b900f8af2e1d26ccea4f8a2d5f91ca59e3d70f7e4cac5c",
+    "data/HYP-3/HYP-3-Station-Data.csv": "9077ce5b7f0ccc54cddaff6b775f5f3f8ff71848d27e90a5cc2ad0a767676e94",
+    "data/HYP-3/HYP-3-Timetable.csv": "90a80629942a6bf4c63abcf35b16dc3cf3786ec5d5219180df1ebf02b8ca5036",
+    "data/HYP-3/HYP-3.cnf": "7cbf674c4838e4b90de0015b42ea60cac486c113ffe294892ff1957e7fd54029",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-1.csv": "91e6842f45f2358d239ca2a7119cc815830d336e2007b9cc02098407ff492df1",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-10.csv": "a201aec42bc00874513534dbfb84dc6a93b91d54c646bf5eecb8ac104b8ba13d",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-2.csv": "b29c203cbf7b1f3c7f22c6075f0f65ebe5e3998a586b441899f0252fa3d32dc4",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-3.csv": "7007b46bcb95e0447112042b62083ad01b493e79c89d467b1d890964a6bae56a",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-4.csv": "81815ad36da7b9b3f32c5d861ac2c5dad38fc47963794ce6f35c9e18b1959b63",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-5.csv": "524e8404db48a7a5b00e76db6acae3716b48fb008b2a53e5c1961a50bea851fa",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-6.csv": "49445af41532257010d9230eab0de22922ecb11d9508df4017aadac1e861d5f9",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-7.csv": "0143b53a5c8b92b6b6d78e0b32a17ac08d39ffd7da3ded9c35dd46467c64960e",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-8.csv": "b71588faa69471ca7375fb558c9c01f66230f37a1c6fa55250217b8e2ab06bbc",
+    "data/HYP-3/perturbed_timetables/HYP-3-Timetable-9.csv": "52bb7d5d1fd8760255260adba0268a4800012b636c93a2f32007a90b68fa934b",
+    "data/Konkan/Konkan-Section-Data.csv": "2d1eb8ceb52b018517c41799a58114981e924600df613ded8648a4f6e51f9842",
+    "data/Konkan/Konkan-Station-Data.csv": "1905afa26343fee3d2f6fca257891d3a7165a34ebdc0e4399d14d5af6d716ebe",
+    "data/Konkan/Konkan-Timetable.csv": "f0f2f1547f1ad055bc6ac980160ca9210c3228cb9bbf0fbe1b786676552d4530",
+    "data/Konkan/Konkan.cnf": "ca2cb98c88683d66585c50ee27031789b5efa85a5eb95cf887dcb623105e55f3",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-1.csv": "ea32f8919fd64043803d145bf4af6ab6490800af311c81ba936f9282f06ecb9d",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-10.csv": "8222fa09f96980c980ccba243c82c01aa26f1e8e1b464c824a63b676f3189ac8",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-2.csv": "f49b847093bcc6be78e9428a7f7049e4da31660188bc6ca37a064f4ce3091151",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-3.csv": "c23ae17ab6e9793c2993968bbce5a842bd1b959210ec9575be47529ebe8d6302",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-4.csv": "fb2ca01532a3d5e719e1a2f1ac39145bc7977b0d829788b7ada9867ee160c797",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-5.csv": "f8f8d050429105a248179eb4fb4dfd49a608eb1cced79f11ec54e8a55ec716da",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-6.csv": "83b288a68a7510202133e90599cab42241b6908278a527806a1680a26a9e1ba4",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-7.csv": "66656e3e6b762f4c6db876540d0176df83e499f0eb0f0ba9c60f4156ad802b57",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-8.csv": "a1b9f81b5ec6e16419dd514143cb10735a8ad2a91c774d02aa337b6e7efbc0d1",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-9.csv": "997f1819e3a5af2ff96097bf3a8459a78e6113fa184f1c6b1c34144159063e4e"
+  },
+  "git": {
+    "commit": "2dd8b2a4cde9f47b733add27750ab85cb2caedd0",
+    "dirty": true
+  },
+  "label": "simulation, synthetic",
+  "packages": {
+    "numpy": "2.5.5",
+    "ortools": "9.15.6755",
+    "pandas": "3.1.2",
+    "pytest": "8.3.4",
+    "python": "3.13.11"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "scenario_id": null,
+  "seed": null
+}

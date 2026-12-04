@@ -1,0 +1,15 @@
+{
+  "excluded_D1": [
+    30051,
+    30052,
+    30053,
+    30054
+  ],
+  "label": "simulation, synthetic",
+  "mismatches": 0,
+  "n_trains": 81,
+  "rules": [
+    "min (primary, D2 a)",
+    "min_tt (sensitivity, D2 b)"
+  ]
+}

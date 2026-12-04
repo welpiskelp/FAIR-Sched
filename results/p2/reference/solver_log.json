@@ -1,0 +1,26 @@
+{
+  "best_bound_min": 113419.0,
+  "checker_ok": true,
+  "checker_violations": {},
+  "deterministic_time": 123.30036194615417,
+  "free_flow_lower_bound_min": 90704,
+  "gap": 0.5259790195176997,
+  "hint_objective_min": 249254,
+  "instance": "Konkan",
+  "label": "simulation, synthetic",
+  "objective": "sum over trains and stations of max(0, arrival - TTArr), minutes",
+  "objective_min": 239270.0,
+  "params": {
+    "headway_min": 1,
+    "hint": true,
+    "horizon_min": 6501,
+    "interleave_search": true,
+    "max_deterministic_time": 120.0,
+    "max_time_in_seconds": null,
+    "num_workers": 8,
+    "objective": "sum arrival lateness vs TTArr (min)",
+    "random_seed": 0
+  },
+  "status": "FEASIBLE",
+  "wall_s": 927.7
+}

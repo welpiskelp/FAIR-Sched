@@ -17,6 +17,7 @@
 | ID | Decision |
 |---|---|
 | **D4** Deadlock avoidance | The notebook's **slot-reservation rule** is part of the shared guard, and it is **on by default for every policy** (`SimConfig.reservation=True`). When a train moves into a section, the station beyond must have a free, unreserved track, and the train reserves it. That reservation is consumed when the train arrives. Reserved tracks count as taken for every other train. Switching it off is for diagnostics only. |
+| **D4 revised (P2)** | Study runs from P2 on use `STUDY_SIM_CONFIG`: the slot reservation **plus the gridlock check** (`SimConfig(gridlock_check=True)`, §4.1). The reservation alone still let full stations face each other (P2: 13/100 scenarios deadlocked under the greedy driver). `SimConfig()` keeps the P1 rule, so P1 results stay reproducible. See the Deviations list in `project_plan.md`. |
 | **D5** Time resolution | **Integer seconds.** The data is in whole minutes (P0), and the network description multiplies by 60. All trace times are seconds. |
 | `deadlock_patience` | The `.cnf` value (Konkan: 100) is the number of **consecutive decision epochs in which nothing moved (no entry, move or exit) and no ready train had a guard-feasible move**. Epochs while any restriction window is active are not counted, so a long closure is not mistaken for a deadlock. With the 60 s hold step, 100 epochs is 100 simulated minutes in which no movement was possible. |
 
@@ -75,6 +76,18 @@ The counter `denials` counts holds with `feasible_at_start = true`. This is the 
 | `headway` | physical | A track is free, but it was released less than `headway_s` ago. |
 | `reserved_slot` | reservation (D4) | The only free tracks at the next resource are reserved by trains heading for it. |
 | `no_slot_beyond` | reservation (D4) | The next resource is a section, and the station beyond it has no free, unreserved track. |
+| `gridlock` | avoidance (D4, revised in P2) | After the move, some train on the line would be stuck for good (§4.1). Only with `gridlock_check`. |
+
+### 4.1 Gridlock check (D4 revised in P2)
+
+The check runs after the reservation checks, on an abstract **station-level** copy of the occupancy. It uses base capacities and ignores time, headway and restrictions, because those pass.
+- A train inside a section counts as already holding a track at the station it is running to. It reserved that track under D4.
+- A train at a station targets the next station on its route.
+- A train can eventually move if its target station has a free track, or if one of the trains holding a track there can eventually move.
+
+The check finds every train that can eventually move by starting from the trains that can move now. If any train on the line is left over, the move is rejected with reason `gridlock`. A leftover train waits, through a closed chain of full stations, on itself. A move into a section is judged at the train's arrival at the station beyond, because once in the section it cannot avoid arriving there. Trains at their destination leave, and trains not yet on the line hold nothing. Results are cached on the abstract state.
+
+This is a check against gridlock *now*, not a proof that no gridlock can form later. In P2 it removed every deadlock: 0 in 400 scenario runs (4 drivers), 0 in the 10 perturbed Konkan timetables and 0 in the 10 perturbed HYP-3 timetables, against 13–14/100 scenario deadlocks and 1–2/10 on HYP-3 with the P1 rule, depending on the driver (`results/p2/deadlock_avoidance_summary.csv`). A deadlock is still detected and reported as before if one ever forms.
 
 `PermissiveGuard` accepts every move. It exists only for the mutation tests.
 

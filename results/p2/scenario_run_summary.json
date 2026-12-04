@@ -1,0 +1,19 @@
+{
+  "all_completed_or_deadlock": true,
+  "checker_all_ok": true,
+  "driver": "greedy_dispatcher/critical_first (P1 test driver), STUDY_SIM_CONFIG (reservation + gridlock check)",
+  "label": "simulation, synthetic",
+  "manifest_checks": {
+    "n_test_at_least_30": true,
+    "n_total_at_least_60": true,
+    "pools_disjoint": true,
+    "test_locations_disjoint": true,
+    "test_seeds_disjoint": true,
+    "val_train_locations_disjoint": true
+  },
+  "n_scenarios": 100,
+  "replay_all_identical": true,
+  "status_counts": {
+    "completed": 100
+  }
+}

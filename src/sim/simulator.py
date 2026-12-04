@@ -72,11 +72,18 @@ RUNNING, COMPLETED, DEADLOCK, HORIZON = "running", "completed", "deadlock", "hor
 
 @dataclass(frozen=True)
 class SimConfig:
-    reservation: bool = True        # D4
+    reservation: bool = True        # D4 as settled in P1 (slot reservation)
+    gridlock_check: bool = False        # D4 as revised in P2 (see STUDY_SIM_CONFIG)
     headway_s: int = 60
     hold_step_s: int = 60
     deadlock_patience: int = 100    # epochs, from the .cnf
     horizon_s: int | None = None    # default: last entry + 72 h
+
+
+# Configuration for every study run from P2 on (D4 revised in P2): the
+# notebook's slot reservation plus the stuck-train (knot) check. The plain
+# ``SimConfig()`` default keeps the P1 rule so P1 results stay reproducible.
+STUDY_SIM_CONFIG = SimConfig(reservation=True, gridlock_check=True)
 
 
 @dataclass
@@ -90,6 +97,7 @@ class SimState:
     exited_s: list[int | None]
     occ: list[list[int]]        # occupants per resource
     released: list[list[int]]   # release times per resource (headway)
+    released_dir: list[list[int]]  # direction of the train that left, same order (state features only)
     resv: list[int]             # reserved slots per resource
     held_resv: list[int]        # resource reserved by train i, or -1
     decided: set[int] = field(default_factory=set)   # held in this epoch
@@ -110,7 +118,8 @@ class Simulator:
                  guard: Guard | None = None, seed: int = 0):
         self.inst = inst
         self.cfg = config
-        self.guard = guard if guard is not None else Guard(config.reservation, config.headway_s)
+        self.guard = guard if guard is not None else Guard(config.reservation, config.headway_s,
+                                                             config.gridlock_check)
         self.seed = seed
         last_entry = max((tp.entry_s for tp in inst.trains), default=0)
         self.horizon_s = config.horizon_s if config.horizon_s is not None else last_entry + 72 * 3600
@@ -124,6 +133,7 @@ class Simulator:
             t=min(entry, default=0), pos=[-1] * n, wake=list(entry), ready_since=list(entry),
             finished=[False] * n, entered_s=[None] * n, exited_s=[None] * n,
             occ=[[] for _ in range(nres)], released=[[] for _ in range(nres)],
+            released_dir=[[] for _ in range(nres)],
             resv=[0] * nres, held_resv=[-1] * n, rng=random.Random(self.seed),
             counters={"epochs": 0, "moves": 0, "entries": 0, "exits": 0, "holds": 0,
                       "rejections": 0, "denials": 0},
@@ -273,6 +283,7 @@ class Simulator:
         st = self.st
         st.occ[r].remove(i)
         st.released[r].append(st.t)
+        st.released_dir[r].append(self.inst.trains[i].direction)
 
     def _commit(self, i: int, beyond: int) -> None:
         st, t, plan = self.st, self.st.t, self.inst.trains[i]
@@ -342,7 +353,10 @@ class Simulator:
             h = self.cfg.headway_s
             for r, rel in enumerate(st.released):
                 if rel:
-                    st.released[r] = [x for x in rel if x + h > t]
+                    keep = [k for k, x in enumerate(rel) if x + h > t]
+                    if len(keep) < len(rel):
+                        st.released[r] = [rel[k] for k in keep]
+                        st.released_dir[r] = [st.released_dir[r][k] for k in keep]
             for i in range(len(st.pos)):
                 plan = self.inst.trains[i]
                 if (not st.finished[i] and st.pos[i] == len(plan.route) - 1

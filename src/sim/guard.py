@@ -24,8 +24,25 @@ default for every policy, ported from the baseline notebook / Khadilkar
 ``no_slot_beyond``    the next resource is a section and the station beyond
                       it has no free, unreserved track to reserve
 
-Physical reasons are reported before reservation reasons, so holds caused by
-the reservation rule can be told apart from plain contention.
+Gridlock check (decision D4 as revised in P2; ``gridlock_check=True``, on top
+of the slot reservation, in the study configuration ``STUDY_SIM_CONFIG``):
+
+``gridlock``          after the move, some train on the line would be stuck
+                      for good: it needs a track at a full station whose
+                      holders all need tracks at full stations, and so on,
+                      in a closed chain (see ``_knot_free``)
+
+The check works on an abstract, station-level copy of the occupancy (base
+capacities; time, headway and restrictions ignored because they pass). A move
+into a section is judged at the train's arrival at the station beyond, which
+it reserved and cannot avoid. Trains at their destination leave and trains
+not yet on the line hold nothing. Results are cached on the abstract state.
+The slot reservation alone lets stations on both sides of a section fill
+with trains facing each other (P2: 13/100 scenarios gridlocked under the
+greedy driver); this check refuses the move that would close such a chain.
+
+Physical reasons are reported before deadlock-avoidance reasons (reservation
+first, then gridlock), so holds caused by the avoidance rule can be told apart from plain contention.
 """
 
 from __future__ import annotations
@@ -40,15 +57,86 @@ STATION_FULL = "station_full"
 HEADWAY = "headway"
 RESERVED_SLOT = "reserved_slot"
 NO_SLOT_BEYOND = "no_slot_beyond"
+GRIDLOCK = "gridlock"
 
 PHYSICAL_REASONS = (CLOSED, SECTION_OCCUPIED, STATION_FULL, HEADWAY)
 RESERVATION_REASONS = (RESERVED_SLOT, NO_SLOT_BEYOND)
+AVOIDANCE_REASONS = (RESERVED_SLOT, NO_SLOT_BEYOND, GRIDLOCK)
+
+_CACHE_MAX = 200_000
+
+
+def _knot_free(inst, pos: dict[int, int]) -> bool:
+    """True if no train on the line is permanently stuck in the abstract state.
+
+    The abstraction works at station level. Sections are only transit: a train
+    inside a section counts as already holding a track at the station it is
+    running to (it reserved it, D4), and a train at a station targets the next
+    station on its route. A train can eventually move if its target station
+    has a free track (base capacity), or if some train holding a track there
+    can eventually move. Fixpoint from the trains that can move now. Any train
+    left over waits, through a chain of full stations, on itself: gridlock."""
+    cap = inst.capacity
+    at: dict[int, int] = {}                  # train -> route index of its station
+    holders: dict[int, list[int]] = {}       # station resource -> trains holding a track
+    for j, p in pos.items():
+        route = inst.trains[j].route
+        sp = p + 1 if inst.is_section(route[p]) else p
+        if sp == len(route) - 1:
+            continue                          # will reach its destination and leave
+        at[j] = sp
+        holders.setdefault(route[sp], []).append(j)
+    if not at:
+        return True
+    waiting: dict[int, list[int]] = {}
+    movable: set[int] = set()
+    stack = []
+    for j, sp in at.items():
+        target = inst.trains[j].route[sp + 2]
+        if len(holders.get(target, ())) < cap[target]:
+            movable.add(j)
+            stack.append(j)
+        else:
+            waiting.setdefault(target, []).append(j)
+    while stack:
+        j = stack.pop()
+        r = inst.trains[j].route[at[j]]
+        for w in waiting.pop(r, ()):
+            if w not in movable:
+                movable.add(w)
+                stack.append(w)
+    return len(movable) == len(at)
 
 
 class Guard:
-    def __init__(self, reservation: bool = True, headway_s: int = 60):
+    def __init__(self, reservation: bool = True, headway_s: int = 60,
+                 gridlock_check: bool = False):
         self.reservation = reservation
         self.headway_s = headway_s
+        self.gridlock_check = gridlock_check
+        self._gridlock_cache: dict = {}
+
+    def is_gridlock_free_after(self, inst, st, i: int) -> bool:
+        """Whether the abstract state after train i's move is free of stuck
+        trains. A move into a section is judged at its arrival at the station
+        beyond, which the train cannot avoid."""
+        route_i = inst.trains[i].route
+        step = 2 if inst.is_section(route_i[st.pos[i] + 1]) else 1
+        pos = {}
+        for j in range(len(st.pos)):
+            if st.finished[j]:
+                continue
+            p = st.pos[j] + (step if j == i else 0)
+            if 0 <= p < len(inst.trains[j].route) - 1:
+                pos[j] = p          # trains at their destination leave unconditionally
+        key = tuple(sorted(pos.items()))
+        hit = self._gridlock_cache.get(key)
+        if hit is None:
+            hit = _knot_free(inst, pos)
+            if len(self._gridlock_cache) >= _CACHE_MAX:
+                self._gridlock_cache.clear()
+            self._gridlock_cache[key] = hit
+        return hit
 
     def blocked_by_headway(self, st, r: int, t: int) -> int:
         h = self.headway_s
@@ -80,7 +168,7 @@ class Guard:
             return False, HEADWAY, -1
 
         if not self.reservation:
-            return True, OK, -1
+            return self._gridlock(inst, st, i, -1)
         own = 1 if st.held_resv[i] == nr else 0
         if cap - occ - blocked - st.resv[nr] + own < 1:
             return False, RESERVED_SLOT, -1
@@ -89,6 +177,11 @@ class Guard:
             beyond = plan.route[p + 2]
             if self.free_tracks(inst, st, beyond, t) - st.resv[beyond] < 1:
                 return False, NO_SLOT_BEYOND, -1
+        return self._gridlock(inst, st, i, beyond)
+
+    def _gridlock(self, inst, st, i: int, beyond: int) -> tuple[bool, str, int]:
+        if self.gridlock_check and not self.is_gridlock_free_after(inst, st, i):
+            return False, GRIDLOCK, -1
         return True, OK, beyond
 
 
