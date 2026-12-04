@@ -231,3 +231,20 @@ def test_metrics_do_not_import_the_simulator():
     mods += [a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names]
     assert not any(m.startswith(("src.sim", "src.checker")) for m in mods), mods
 
+
+def test_spells_out_matches_spell_summaries():
+    """P4 hook: the exposed spells reproduce n_spells, max_spell_s, max_spell_denials and denials."""
+    from src.data.network import build_network
+    from src.sim import STUDY_SIM_CONFIG, SimInstance, Simulator
+    from src.sim.policies import GreedyDispatcher
+    net = build_network("Konkan")
+    res = Simulator(SimInstance.from_network(net), STUDY_SIM_CONFIG).run(GreedyDispatcher("critical_first"))
+    sp = {}
+    tm = train_metrics(net, res.events, res.trains, res.t_end, 1200, spells_out=sp)
+    assert tm == train_metrics(net, res.events, res.trains, res.t_end, 1200)
+    for m in tm:
+        s = sp[m.train]
+        assert len(s) == m.n_spells
+        assert max((w for w, _ in s), default=0) == m.max_spell_s
+        assert max((d for _, d in s), default=0) == m.max_spell_denials
+        assert sum(d for _, d in s) == m.denials

@@ -139,8 +139,13 @@ def _restricted(restrictions: list[dict], res: str | None, t: int) -> bool:
 
 def train_metrics(net: dict, events: list[dict], trains: list[dict], t_end: int,
                   tau_s: int, restrictions: list[dict] | None = None,
-                  penalty_s: int = 0) -> list[TrainMetrics]:
-    """Per-train metrics for every train of ``net`` (unfinished ones included)."""
+                  penalty_s: int = 0, spells_out: dict | None = None) -> list[TrainMetrics]:
+    """Per-train metrics for every train of ``net`` (unfinished ones included).
+
+    If ``spells_out`` is a dict, it is filled with ``{train: [(W_s, denials), ...]}``,
+    one entry per waiting spell in order (the spells behind ``max_spell_s`` and
+    ``max_spell_denials``). Added in P4 for starvation attribution; it changes
+    no definition and no returned value."""
     restrictions = restrictions or []
     routes = _routes(net)
     summary = {int(x["train"]): x for x in trains}
@@ -213,6 +218,8 @@ def train_metrics(net: dict, events: list[dict], trains: list[dict], t_end: int,
         if in_spell:
             spells.append((spell_W, spell_den))
 
+        if spells_out is not None:
+            spells_out[tid] = list(spells)
         w_total = W[POLICY] + W[PHYSICAL] + W[RESERVATION]
         max_spell = max((s for s, _ in spells), default=0)
         out.append(TrainMetrics(
