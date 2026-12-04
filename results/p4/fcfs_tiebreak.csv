@@ -1,0 +1,19 @@
+split,contrast,measure,estimate,ci95_lo,ci95_hi,ci_adj_level,ci_adj_lo,ci_adj_hi,excludes_zero_adj
+test,fcfs_entry_time - fcfs_train_id,mean_d,1.4613,-4.4567,8.2752,0.99722,-6.999,12.4556,False
+test,fcfs_entry_time - fcfs_train_id,p95_d,0.9915,-14.6632,18.112,0.99722,-22.2606,27.293,False
+test,fcfs_entry_time - fcfs_train_id,gini_d,-0.0016,-0.0104,0.0078,0.99722,-0.0156,0.0131,False
+test,fcfs_entry_time - fcfs_train_id,direction_gap_d,9.4676,1.2555,19.2578,0.99722,-1.7968,25.0424,False
+test,fcfs_entry_time - fcfs_train_id,frac_starved,0.0034,-0.0086,0.0154,0.99722,-0.0145,0.0216,False
+test,fcfs_entry_time - fcfs_train_id,train_id_effect,7.2874,-31.4819,39.4495,0.99722,-57.7902,54.9091,False
+test,fcfs_random - fcfs_train_id,mean_d,3.6079,-2.372,10.4192,0.99722,-5.2315,14.7494,False
+test,fcfs_random - fcfs_train_id,p95_d,7.2579,-16.0352,29.6693,0.99722,-28.4892,41.6698,False
+test,fcfs_random - fcfs_train_id,gini_d,0.0098,-0.0008,0.0213,0.99722,-0.0059,0.0279,False
+test,fcfs_random - fcfs_train_id,direction_gap_d,8.6973,-2.0857,21.0482,0.99722,-7.0704,28.1386,False
+test,fcfs_random - fcfs_train_id,frac_starved,0.0009,-0.012,0.0145,0.99722,-0.0182,0.0225,False
+test,fcfs_random - fcfs_train_id,train_id_effect,-33.3216,-72.2748,-0.2674,0.99722,-97.541,15.5142,False
+test,fcfs_random - fcfs_entry_time,mean_d,2.1465,-3.0704,8.184,0.99722,-5.6642,11.8809,False
+test,fcfs_random - fcfs_entry_time,p95_d,6.2664,-13.6178,25.309,0.99722,-25.7243,35.3545,False
+test,fcfs_random - fcfs_entry_time,gini_d,0.0114,0.0022,0.0216,0.99722,-0.0022,0.0278,False
+test,fcfs_random - fcfs_entry_time,direction_gap_d,-0.7704,-9.2504,8.3053,0.99722,-13.5829,14.3903,False
+test,fcfs_random - fcfs_entry_time,frac_starved,-0.0025,-0.0142,0.0086,0.99722,-0.0213,0.0145,False
+test,fcfs_random - fcfs_entry_time,train_id_effect,-40.609,-69.6809,-15.7762,0.99722,-88.9499,-4.9092,True

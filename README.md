@@ -9,8 +9,11 @@ A simulation study on the Konkan corridor. It is **not** a real signalling or co
 | Phase | Content | State |
 |---|---|---|
 | P0 | Repo setup, data validation, decisions D1–D3 | Done |
-| P1 | Simulator, guard, checker (E1), decisions D4–D5 | Done, awaiting review |
-| P2–P7 | See the project plan | Not started |
+| P1 | Simulator, guard, checker (E1), decisions D4–D5 | Done |
+| P2 | Metric definitions (v1.1, D6), `F_i`, CP-SAT reference schedule, scenarios, D4 revised (gridlock check) | Done |
+| P3 | Gymnasium env, FCFS ×3 (D7), MDF, Khadilkar RL port, delay-only PPO, all on all 100 scenarios | Done |
+| P4 | Pre-registration (D8, D9), bias analysis, gate G0 | G0 report written, **awaiting approval** |
+| P5–P7 | See the project plan | Not started |
 
 ## Setup
 
@@ -29,9 +32,20 @@ python -m venv .venv
 Run everything from the repo root.
 
 ```bash
-python -m pytest                              # the whole test suite
+python -m pytest                              # the whole test suite (add --basetemp=<dir> if the default temp dir is not writable)
 python -m experiments.p0_data_validation      # P0 data analysis -> results/p0/
 python -m experiments.p1_e1_reservation       # P1 reservation on/off replication -> results/p1/
+python -m experiments.p2_free_flow            # P2 F_i table and single-train check -> results/p2/
+python -m experiments.p2_scenarios            # P2 scenario set, split manifest, simulator check -> results/p2/
+python -m experiments.p2_deadlock_avoidance   # P2 D4 revision: P1 rule vs reservation + gridlock check -> results/p2/
+python -m experiments.p2_reference_schedule   # P2 CP-SAT reference schedule (~15 min) -> results/p2/reference/
+python -m experiments.p3_khadilkar_replication  # P3 notebook replication on the 10 perturbed timetables
+python -m experiments.p3_train_khadilkar      # P3 Khadilkar Q-tables (train split), (alpha, tau) on validation
+python -m experiments.p3_train_ppo 0          # P3 delay-only PPO, one seed (0, 1, 2; ~1-2 h each)
+python -m experiments.p3_training_curves      # P3 training-curve figure
+python -m experiments.p3_baselines 3          # P3 all baselines x all scenarios (workers) -> results/p3/
+python -m experiments.p4_sensitivity_runs 3   # P4 D2 rule (b) and reservation-off reruns (heuristics, test)
+python -m experiments.p4_bias_analysis 3      # P4 pre-registered analysis and G0 -> results/p4/
 ```
 
 ## Layout
@@ -40,9 +54,10 @@ python -m experiments.p1_e1_reservation       # P1 reservation on/off replicatio
 data/Konkan/        input data (read-only, never modified)
 data/...            other corridors: test fixtures only
 baselines/          Tracktion_RL.ipynb (Khadilkar 2018 replication, source for the P3 port)
-src/data/           loader, itinerary builder, conflict counter        (P0)
+src/data/           loader, itineraries, conflict counter, scenarios   (P0, P2)
 src/sim/            simulator, guard, reference drivers                 (P1)
 src/checker/        independent trace checker (never imports src.sim)   (P1)
+src/reference/      CP-SAT reference schedule (reference only)          (P2)
 src/baselines/      FCFS, MDF, Khadilkar RL, delay-only PPO             (P3)
 src/envs/           Gymnasium environment                               (P3)
 src/fairness/       metrics (P2), fairness heuristic and RL             (P5)
@@ -51,14 +66,18 @@ src/utils/          run provenance and CSV/JSON logging
 experiments/        analysis and experiment scripts
 docs/               validation, definitions, pre-registration, gate reports
 tests/              pytest suite
-results/            result files (results/p0/ is tracked; results/runs/ is not)
+results/            result files (results/p0–p4/ are tracked; results/runs/ and PPO final checkpoints are not)
 ```
 
 ## Documents
 
 - [`docs/data_validation.md`](docs/data_validation.md): P0 findings, decisions D1 (exclusions), D2 (enforced run time) and D3 (use of the perturbed timetables), and the timetable conflict count.
-- [`docs/simulator.md`](docs/simulator.md): simulator model, decision interface, guard and checker codes, trace schema, decisions D4 (reservation) and D5 (seconds).
+- [`docs/simulator.md`](docs/simulator.md): simulator model, decision interface, guard and checker codes, trace schema, decisions D4 (reservation, plus the gridlock check added in P2; study runs use `STUDY_SIM_CONFIG`) and D5 (seconds).
 - [`docs/e1_report.md`](docs/e1_report.md): E1 results and the reservation on/off replication.
+- [`docs/definitions.md`](docs/definitions.md): frozen metric definitions (v1.1) including D6 (denial), `F_i`, the CP-SAT reference schedule, and the scenario generator and splits.
+- [`docs/baselines.md`](docs/baselines.md): the shared env, the baselines, D7 (FCFS tie-breaks), the Khadilkar replication and adaptation, the frozen PPO budget, and the baseline run summary.
+- [`docs/preregistration.md`](docs/preregistration.md): the pre-registered bias analysis and G0 rule, D8 and D9 (committed before the analysis).
+- [`docs/g0_report.md`](docs/g0_report.md): the G0 gate report.
 
 ## Rules
 

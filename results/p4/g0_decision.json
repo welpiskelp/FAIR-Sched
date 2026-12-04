@@ -1,0 +1,594 @@
+{
+  "constants": {
+    "B": 20000,
+    "alpha": 0.05,
+    "delta_s_per_section": 30.0,
+    "min_completion": 0.95,
+    "penalty_s": 7200,
+    "tail_share_lower": 0.1,
+    "tail_share_min": 0.25,
+    "tau_s": 1200
+  },
+  "definitions_version": "1.1",
+  "fcfs_tiebreak_level_means": {
+    "fcfs_entry_time": {
+      "direction_gap_d": -5.4919,
+      "frac_starved": 0.5127,
+      "gini_d": 0.4861,
+      "mean_d": 192.0079,
+      "p95_d": 515.5567,
+      "train_id_effect": -167.432
+    },
+    "fcfs_random": {
+      "direction_gap_d": -6.2622,
+      "frac_starved": 0.5102,
+      "gini_d": 0.4975,
+      "mean_d": 194.1544,
+      "p95_d": 521.8231,
+      "train_id_effect": -208.041
+    },
+    "fcfs_train_id": {
+      "direction_gap_d": -14.9595,
+      "frac_starved": 0.5093,
+      "gini_d": 0.4877,
+      "mean_d": 190.5466,
+      "p95_d": 514.5652,
+      "train_id_effect": -174.7194
+    }
+  },
+  "fcfs_worst_tiebreak_for_P5": "fcfs_entry_time",
+  "g0_pass": true,
+  "label": "simulation, synthetic",
+  "preregistration": "docs/preregistration.md",
+  "primary": {
+    "adjusted_level": 0.9979166666666667,
+    "config": "study",
+    "family_size": 24,
+    "g0_pass": true,
+    "label": "primary",
+    "penalty_s": 7200,
+    "policies": {
+      "fcfs_entry_time": {
+        "completion": 1.0,
+        "counts_for_g0": true,
+        "criteria_met": [
+          "length",
+          "tail"
+        ],
+        "eligible": true
+      },
+      "fcfs_random": {
+        "completion": 1.0,
+        "counts_for_g0": true,
+        "criteria_met": [
+          "length",
+          "tail"
+        ],
+        "eligible": true
+      },
+      "fcfs_train_id": {
+        "completion": 1.0,
+        "counts_for_g0": true,
+        "criteria_met": [
+          "length",
+          "tail"
+        ],
+        "eligible": true
+      },
+      "khadilkar_rl": {
+        "completion": 1.0,
+        "counts_for_g0": true,
+        "criteria_met": [
+          "length",
+          "tail"
+        ],
+        "eligible": true
+      },
+      "mdf": {
+        "completion": 1.0,
+        "counts_for_g0": true,
+        "criteria_met": [
+          "length",
+          "tail"
+        ],
+        "eligible": true
+      },
+      "ppo": {
+        "completion": 0.9570987654320988,
+        "counts_for_g0": true,
+        "criteria_met": [
+          "direction",
+          "length",
+          "entry",
+          "tail"
+        ],
+        "eligible": true
+      }
+    },
+    "split": "test",
+    "tau_s": 1200
+  },
+  "sensitivity": [
+    {
+      "adjusted_level": 0.9979166666666667,
+      "config": "study",
+      "family_size": 24,
+      "g0_pass": true,
+      "label": "penalty_0h",
+      "penalty_s": 0,
+      "policies": {
+        "fcfs_entry_time": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "fcfs_random": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "fcfs_train_id": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "khadilkar_rl": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "mdf": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "ppo": {
+          "completion": 0.9570987654320988,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "direction",
+            "length",
+            "entry",
+            "tail"
+          ],
+          "eligible": true
+        }
+      },
+      "split": "test",
+      "tau_s": 1200
+    },
+    {
+      "adjusted_level": 0.9979166666666667,
+      "config": "study",
+      "family_size": 24,
+      "g0_pass": true,
+      "label": "penalty_4h",
+      "penalty_s": 14400,
+      "policies": {
+        "fcfs_entry_time": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "fcfs_random": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "fcfs_train_id": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "khadilkar_rl": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "mdf": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "ppo": {
+          "completion": 0.9570987654320988,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "direction",
+            "length",
+            "entry",
+            "tail"
+          ],
+          "eligible": true
+        }
+      },
+      "split": "test",
+      "tau_s": 1200
+    },
+    {
+      "adjusted_level": 0.9979166666666667,
+      "config": "study",
+      "family_size": 24,
+      "g0_pass": true,
+      "label": "tau_10min",
+      "penalty_s": 7200,
+      "policies": {
+        "fcfs_entry_time": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "fcfs_random": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "fcfs_train_id": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "khadilkar_rl": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "mdf": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "ppo": {
+          "completion": 0.9570987654320988,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "direction",
+            "length",
+            "entry",
+            "tail"
+          ],
+          "eligible": true
+        }
+      },
+      "split": "test",
+      "tau_s": 600
+    },
+    {
+      "adjusted_level": 0.9979166666666667,
+      "config": "study",
+      "family_size": 24,
+      "g0_pass": true,
+      "label": "tau_30min",
+      "penalty_s": 7200,
+      "policies": {
+        "fcfs_entry_time": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length"
+          ],
+          "eligible": true
+        },
+        "fcfs_random": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length"
+          ],
+          "eligible": true
+        },
+        "fcfs_train_id": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length"
+          ],
+          "eligible": true
+        },
+        "khadilkar_rl": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length"
+          ],
+          "eligible": true
+        },
+        "mdf": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length"
+          ],
+          "eligible": true
+        },
+        "ppo": {
+          "completion": 0.9570987654320988,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "direction",
+            "length",
+            "entry",
+            "tail"
+          ],
+          "eligible": true
+        }
+      },
+      "split": "test",
+      "tau_s": 1800
+    },
+    {
+      "adjusted_level": 0.9979166666666667,
+      "config": "study",
+      "family_size": 24,
+      "g0_pass": true,
+      "label": "validation_split",
+      "penalty_s": 7200,
+      "policies": {
+        "fcfs_entry_time": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "tail"
+          ],
+          "eligible": true
+        },
+        "fcfs_random": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "tail"
+          ],
+          "eligible": true
+        },
+        "fcfs_train_id": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "khadilkar_rl": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "mdf": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        },
+        "ppo": {
+          "completion": 0.9757201646090535,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "tail"
+          ],
+          "eligible": true
+        }
+      },
+      "split": "val",
+      "tau_s": 1200
+    },
+    {
+      "adjusted_level": 0.996875,
+      "config": "d2_min_tt",
+      "family_size": 16,
+      "g0_pass": true,
+      "label": "d2_rule_b",
+      "penalty_s": 7200,
+      "policies": {
+        "fcfs_entry_time": {
+          "completion": 1.0,
+          "counts_for_g0": false,
+          "criteria_met": [],
+          "eligible": true
+        },
+        "fcfs_random": {
+          "completion": 1.0,
+          "counts_for_g0": false,
+          "criteria_met": [],
+          "eligible": true
+        },
+        "fcfs_train_id": {
+          "completion": 1.0,
+          "counts_for_g0": false,
+          "criteria_met": [],
+          "eligible": true
+        },
+        "mdf": {
+          "completion": 1.0,
+          "counts_for_g0": true,
+          "criteria_met": [
+            "length",
+            "tail"
+          ],
+          "eligible": true
+        }
+      },
+      "split": "test",
+      "tau_s": 1200
+    },
+    {
+      "adjusted_level": 0.996875,
+      "config": "reservation_off",
+      "family_size": 16,
+      "g0_pass": false,
+      "label": "reservation_off_diagnostic",
+      "penalty_s": 7200,
+      "policies": {
+        "fcfs_entry_time": {
+          "completion": 0.3972222222222222,
+          "counts_for_g0": false,
+          "criteria_met": [],
+          "eligible": false
+        },
+        "fcfs_random": {
+          "completion": 0.39382716049382716,
+          "counts_for_g0": false,
+          "criteria_met": [],
+          "eligible": false
+        },
+        "fcfs_train_id": {
+          "completion": 0.3929012345679012,
+          "counts_for_g0": false,
+          "criteria_met": [
+            "entry"
+          ],
+          "eligible": false
+        },
+        "mdf": {
+          "completion": 0.39783950617283953,
+          "counts_for_g0": false,
+          "criteria_met": [],
+          "eligible": false
+        }
+      },
+      "split": "test",
+      "tau_s": 1200
+    }
+  ],
+  "sensitivity_run_status": [
+    {
+      "checker_failures": 0,
+      "completed": 40,
+      "config": "d2_min_tt",
+      "deadlock": 0,
+      "horizon": 0,
+      "policy": "fcfs_train_id",
+      "runs": 40
+    },
+    {
+      "checker_failures": 0,
+      "completed": 40,
+      "config": "d2_min_tt",
+      "deadlock": 0,
+      "horizon": 0,
+      "policy": "fcfs_entry_time",
+      "runs": 40
+    },
+    {
+      "checker_failures": 0,
+      "completed": 40,
+      "config": "d2_min_tt",
+      "deadlock": 0,
+      "horizon": 0,
+      "policy": "fcfs_random",
+      "runs": 40
+    },
+    {
+      "checker_failures": 0,
+      "completed": 40,
+      "config": "d2_min_tt",
+      "deadlock": 0,
+      "horizon": 0,
+      "policy": "mdf",
+      "runs": 40
+    },
+    {
+      "checker_failures": 0,
+      "completed": 0,
+      "config": "reservation_off",
+      "deadlock": 40,
+      "horizon": 0,
+      "policy": "fcfs_train_id",
+      "runs": 40
+    },
+    {
+      "checker_failures": 0,
+      "completed": 0,
+      "config": "reservation_off",
+      "deadlock": 40,
+      "horizon": 0,
+      "policy": "fcfs_entry_time",
+      "runs": 40
+    },
+    {
+      "checker_failures": 0,
+      "completed": 0,
+      "config": "reservation_off",
+      "deadlock": 40,
+      "horizon": 0,
+      "policy": "fcfs_random",
+      "runs": 40
+    },
+    {
+      "checker_failures": 0,
+      "completed": 0,
+      "config": "reservation_off",
+      "deadlock": 40,
+      "horizon": 0,
+      "policy": "mdf",
+      "runs": 40
+    }
+  ]
+}

@@ -271,28 +271,46 @@ def waiting_attribution(runs, split):
 
 # ------------------------------------------------------------------ step 6
 def forest(rows, path):
+    """Forest plot of the primary effects. Presentation only: an interval far
+    outside the other baselines' range (PPO) is drawn clipped and annotated."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
+                         "grid.color": "#e6e6e6", "grid.linewidth": 0.6, "axes.edgecolor": "#9c9c9c"})
     prim = [r for r in rows if r["analysis"] == "primary" and r["statistic"] in bias.EFFECTS]
-    fig, ax = plt.subplots(1, 3, figsize=(14, 4), sharey=True)
     pols = list(GROUPS)
+    fig, ax = plt.subplots(1, 3, figsize=(14, 4.2), sharey=True)
     for k, e in enumerate(bias.EFFECTS):
+        rs = {r["policy"]: r for r in prim if r["statistic"] == e}
+        core = [v for g, r in rs.items() if g != "ppo" for v in (r["ci_adj_lo"], r["ci_adj_hi"])]
+        lo, hi = min(core + [-bias.DELTA_S]) - 15, max(core + [bias.DELTA_S]) + 15
         for j, g in enumerate(pols):
-            r = next((x for x in prim if x["policy"] == g and x["statistic"] == e), None)
+            r = rs.get(g)
             if r is None:
                 continue
-            ax[k].plot([r["ci_adj_lo"], r["ci_adj_hi"]], [j, j], color="0.6", lw=1)
-            ax[k].plot([r["ci95_lo"], r["ci95_hi"]], [j, j], color="C0", lw=3)
-            ax[k].plot([r["estimate"]], [j], "o", color="k", ms=4)
+            c = lambda x: min(max(x, lo), hi)  # noqa: E731
+            ax[k].plot([c(r["ci_adj_lo"]), c(r["ci_adj_hi"])], [j, j], color="#9c9c9c", lw=1.2,
+                       label="Bonferroni CI" if j == 0 else None)
+            ax[k].plot([c(r["ci95_lo"]), c(r["ci95_hi"])], [j, j], color="#257de0", lw=3,
+                       solid_capstyle="round", label="95% CI" if j == 0 else None)
+            if lo <= r["estimate"] <= hi:
+                ax[k].plot([r["estimate"]], [j], "o", color="#1f1f1f", ms=5)
+            else:
+                ax[k].annotate(f"off scale: {r['estimate']:,.0f}", (hi if r["estimate"] > hi else lo, j),
+                               xytext=(-4 if r["estimate"] > hi else 4, 7), textcoords="offset points",
+                               ha="right" if r["estimate"] > hi else "left", fontsize=8, color="#555555")
         for x in (-bias.DELTA_S, bias.DELTA_S):
-            ax[k].axvline(x, ls="--", color="C3", lw=0.8)
-        ax[k].axvline(0, color="k", lw=0.6)
-        ax[k].set_title(f"{e} effect on d_i")
-        ax[k].set_xlabel("s/section")
+            ax[k].axvline(x, ls="--", color="#555555", lw=0.8)
+        ax[k].axvline(0, color="#1f1f1f", lw=0.6)
+        ax[k].set_xlim(lo, hi)
+        ax[k].set_title(f"{e} effect on d_i", fontsize=10)
+        ax[k].set_xlabel("s/section (dashed: ±δ = 30)", fontsize=9)
     ax[0].set_yticks(range(len(pols)), pols)
-    fig.suptitle("Simulation, synthetic. Test split, 40 scenarios. Blue: 95% CI; grey: Bonferroni CI; "
-                 "red: ±δ", fontsize=9)
+    h, l = ax[0].get_legend_handles_labels()
+    ax[2].legend(h, l, loc="lower left", fontsize=8, frameon=False)
+    fig.suptitle("Simulation, synthetic. Test split, 40 scenarios; per-scenario OLS, scenario bootstrap "
+                 "B = 20,000. Data: results/p4/effects.csv", fontsize=9)
     fig.tight_layout()
     fig.savefig(path, dpi=120)
 
