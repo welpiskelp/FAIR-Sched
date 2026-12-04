@@ -1,0 +1,11 @@
+policy,runs,completed,deadlocks,horizon,trains_unfinished,train_completion_rate,checker_failures,ms_per_decide,policy_s_per_run,rejections
+fcfs_train_id,100,100,0,0,0,1.0,0,0.0566,0.425,0
+fcfs_entry_time,100,100,0,0,0,1.0,0,0.0616,0.462,0
+fcfs_random,100,100,0,0,0,1.0,0,0.0666,0.5,0
+mdf,100,100,0,0,0,1.0,0,0.0687,0.516,0
+khadilkar_rl_s0,100,100,0,0,0,1.0,0,0.3864,0.84,11189
+khadilkar_rl_s1,100,100,0,0,0,1.0,0,0.3391,0.737,11158
+khadilkar_rl_s2,100,100,0,0,0,1.0,0,0.3269,0.71,11231
+ppo_s0,100,100,0,0,0,1.0,0,0.8016,6.028,0
+ppo_s1,100,85,0,15,789,0.902593,0,0.9589,7.442,0
+ppo_s2,100,96,0,4,261,0.967778,0,0.8029,6.111,0

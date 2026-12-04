@@ -1,0 +1,7 @@
+seed,alpha,tau,val_mean_J_min,val_completed,val_n
+0,0.9,0.9,inf,0,20
+0,1.0,0.6,inf,0,20
+1,0.9,0.9,inf,0,20
+1,1.0,0.6,inf,0,20
+2,0.9,0.9,inf,0,20
+2,1.0,0.6,inf,0,20
