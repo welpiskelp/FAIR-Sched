@@ -1,0 +1,22 @@
+{
+  "ppo_live": [
+    "ppo3:0:live",
+    "ppo3:1:live",
+    "ppo3:2:live"
+  ],
+  "rl_t20_live": [
+    "rl:fair_l0.25_t20:0:live",
+    "rl:fair_l0.25_t20:1:live",
+    "rl:fair_l0.25_t20:2:live"
+  ],
+  "v2_delay": [
+    "rl:v2_delay:0",
+    "rl:v2_delay:1",
+    "rl:v2_delay:2"
+  ],
+  "v2_fair": [
+    "rl:v2_fair_l0.25_t20:0",
+    "rl:v2_fair_l0.25_t20:1",
+    "rl:v2_fair_l0.25_t20:2"
+  ]
+}

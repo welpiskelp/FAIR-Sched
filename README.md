@@ -12,8 +12,9 @@ A simulation study on the Konkan corridor. It is **not** a real signalling or co
 | P1 | Simulator, guard, checker (E1), decisions D4–D5 | Done |
 | P2 | Metric definitions (v1.1, D6), `F_i`, CP-SAT reference schedule, scenarios, D4 revised (gridlock check) | Done |
 | P3 | Gymnasium env, FCFS ×3 (D7), MDF, Khadilkar RL port, delay-only PPO, all on all 100 scenarios | Done |
-| P4 | Pre-registration (D8, D9), bias analysis, gate G0 | G0 report written, **awaiting approval** |
-| P5–P7 | See the project plan | Not started |
+| P4 | Pre-registration (D8, D9), bias analysis, gate G0 | Done: G0 passed |
+| P5 | R7 fairness heuristic, R8 fairness-aware RL, E3 sweep, E4 ablations, gate G1 | G1 report written (RQ2: partly supported by rule, not in substance); P5b addendum, RL v2 (liveness mask + FCFS warm start): not supported. **Awaiting approval** |
+| P6–P7 | See the project plan | Not started |
 
 ## Setup
 
@@ -46,6 +47,14 @@ python -m experiments.p3_training_curves      # P3 training-curve figure
 python -m experiments.p3_baselines 3          # P3 all baselines x all scenarios (workers) -> results/p3/
 python -m experiments.p4_sensitivity_runs 3   # P4 D2 rule (b) and reservation-off reruns (heuristics, test)
 python -m experiments.p4_bias_analysis 3      # P4 pre-registered analysis and G0 -> results/p4/
+python -m experiments.p5_reward_refs          # P5 R8 normalization references (train split)
+python -m experiments.p5_heuristic_sweep 2    # P5 R7 sweep on validation
+bash experiments/p5_queue.sh results/p5/rl/jobs_sweep.txt 2   # P5 R8 trainings (~50 min each; uses .venv python)
+python -m experiments.p5_select heuristic     # P5 choose R7 settings on validation
+python -m experiments.p5_select rl 2          # P5 run the RL sweep on validation, choose lambda
+python -m experiments.p5_test_eval 3          # P5 single test evaluation of the final configurations
+python -m experiments.p5_analysis             # P5 statistics, target, RQ2 verdict, Pareto figures -> results/p5/
+bash experiments/p5b_run.sh 3                 # P5b end to end: demos must exist (python -m experiments.p5b_demos), trainings, selection, test, analysis -> results/p5b/
 ```
 
 ## Layout
@@ -66,7 +75,7 @@ src/utils/          run provenance and CSV/JSON logging
 experiments/        analysis and experiment scripts
 docs/               validation, definitions, pre-registration, gate reports
 tests/              pytest suite
-results/            result files (results/p0–p4/ are tracked; results/runs/ and PPO final checkpoints are not)
+results/            result files (results/p0–p5/ are tracked; results/runs/ and PPO final checkpoints are not)
 ```
 
 ## Documents
@@ -78,6 +87,9 @@ results/            result files (results/p0–p4/ are tracked; results/runs/ an
 - [`docs/baselines.md`](docs/baselines.md): the shared env, the baselines, D7 (FCFS tie-breaks), the Khadilkar replication and adaptation, the frozen PPO budget, and the baseline run summary.
 - [`docs/preregistration.md`](docs/preregistration.md): the pre-registered bias analysis and G0 rule, D8 and D9 (committed before the analysis).
 - [`docs/g0_report.md`](docs/g0_report.md): the G0 gate report.
+- [`docs/p5_protocol.md`](docs/p5_protocol.md): P5 selection rules, statistics and RQ2 verdict rule (committed before any validation selection or test run).
+- [`docs/g1_report.md`](docs/g1_report.md): the G1 gate report (RQ2 verdict).
+- [`docs/p5b_protocol.md`](docs/p5b_protocol.md) and [`docs/g1b_report.md`](docs/g1b_report.md): the P5b follow-up on the fairness-aware RL (liveness mask, FCFS warm start) and its addendum verdict.
 
 ## Rules
 

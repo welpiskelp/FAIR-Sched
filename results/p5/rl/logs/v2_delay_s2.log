@@ -1,0 +1,10 @@
+C:\Users\HP\Desktop\Final Year Projects\FAIR-Sched\src\fairness\warmstart.py:156: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  ce_sum += float(ce) * len(j)
+{'timesteps': 0, 'mean_J': 0.906416275875196, 'mean_d': 194.99182448034668, 'frac_starved': 0.5277777777777778, 'mean_total_delay_s': 436737.0, 'completed': 20, 'n': 20, 'score': 436737.0, 'best': True, 'eval_wall_s': 128.6}
+{'timesteps': 200000, 'mean_J': 55.20620895130385, 'mean_d': 11876.17620354842, 'frac_starved': 0.8901234567901234, 'mean_total_delay_s': 9866994.0, 'completed': 8, 'n': 20, 'score': 9866994.0, 'best': False, 'eval_wall_s': 375.1}
+{'timesteps': 400000, 'mean_J': 75.26547257862703, 'mean_d': 16191.403673010322, 'frac_starved': 0.9358024691358026, 'mean_total_delay_s': 15568101.0, 'completed': 2, 'n': 20, 'score': 15568101.0, 'best': False, 'eval_wall_s': 408.8}
+{'timesteps': 600000, 'mean_J': 15.441021857788153, 'mean_d': 3321.7331859843935, 'frac_starved': 0.6956790123456791, 'mean_total_delay_s': 2573265.0, 'completed': 19, 'n': 20, 'score': 2573265.0, 'best': False, 'eval_wall_s': 198.2}
+{'timesteps': 800000, 'mean_J': 9.79485889216853, 'mean_d': 2107.108463015358, 'frac_starved': 0.6882716049382716, 'mean_total_delay_s': 1614717.0, 'completed': 19, 'n': 20, 'score': 1614717.0, 'best': False, 'eval_wall_s': 148.2}
+{'timesteps': 1000000, 'mean_J': 23.134029919677022, 'mean_d': 4976.683254352617, 'frac_starved': 0.7030864197530864, 'mean_total_delay_s': 6560160.0, 'completed': 13, 'n': 20, 'score': 6560160.0, 'best': False, 'eval_wall_s': 229.5}
+{'timesteps': 1003520, 'mean_J': 27.46105103221481, 'mean_d': 5907.529007849322, 'frac_starved': 0.6888888888888889, 'mean_total_delay_s': 6777207.0, 'completed': 13, 'n': 20, 'score': 6777207.0, 'best': False, 'eval_wall_s': 262.3}

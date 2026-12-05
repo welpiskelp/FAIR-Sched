@@ -1,0 +1,187 @@
+{
+  "argv": [
+    "C:\\Users\\HP\\Desktop\\Final Year Projects\\FAIR-Sched\\experiments\\p5_train_rl.py",
+    "v2_fair_l0.25_t20",
+    "0"
+  ],
+  "config": {
+    "ppo": {
+      "algorithm": "MaskablePPO (sb3-contrib)",
+      "batch_size": 256,
+      "clip_range": 0.2,
+      "ent_coef": 0.01,
+      "eval_every_timesteps": 200000,
+      "eval_split": "val",
+      "features": "fairness",
+      "gae_lambda": 0.95,
+      "gamma": 0.995,
+      "learning_rate": 0.0003,
+      "liveness_s": 600,
+      "max_grad_norm": 0.5,
+      "n_envs": 4,
+      "n_epochs": 10,
+      "n_steps": 1024,
+      "net_arch": [
+        256,
+        256
+      ],
+      "policy": "MlpPolicy",
+      "reward": "FairnessReward(lam=0.25, tau_s=1200)",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "selection_metric": "mean validation objective J incl. D8 penalty (lower is better)",
+      "torch_threads_per_process": 1,
+      "total_timesteps": 1000000,
+      "vf_coef": 0.5,
+      "warmstart": "behaviour cloning of FCFS entry_time on the train split (src/fairness/warmstart.py)"
+    },
+    "refs": {
+      "d_ref": 215.12392227519422,
+      "s_ref": {
+        "600": 10.382722222222222,
+        "1200": 1.2365069444444443,
+        "1800": 0.28248182441700964
+      }
+    },
+    "rl": {
+      "features": "fairness",
+      "lam": 0.25,
+      "liveness_s": 600,
+      "name": "v2_fair_l0.25_t20",
+      "reward": "fairness",
+      "tau_s": 1200,
+      "warmstart": true
+    },
+    "train_scenarios": [
+      "train-000",
+      "train-001",
+      "train-002",
+      "train-003",
+      "train-004",
+      "train-005",
+      "train-006",
+      "train-007",
+      "train-008",
+      "train-009",
+      "train-010",
+      "train-011",
+      "train-012",
+      "train-013",
+      "train-014",
+      "train-015",
+      "train-016",
+      "train-017",
+      "train-018",
+      "train-019",
+      "train-020",
+      "train-021",
+      "train-022",
+      "train-023",
+      "train-024",
+      "train-025",
+      "train-026",
+      "train-027",
+      "train-028",
+      "train-029",
+      "train-030",
+      "train-031",
+      "train-032",
+      "train-033",
+      "train-034",
+      "train-035",
+      "train-036",
+      "train-037",
+      "train-038",
+      "train-039"
+    ],
+    "train_wall_s": 3389,
+    "val_scenarios": [
+      "val-000",
+      "val-001",
+      "val-002",
+      "val-003",
+      "val-004",
+      "val-005",
+      "val-006",
+      "val-007",
+      "val-008",
+      "val-009",
+      "val-010",
+      "val-011",
+      "val-012",
+      "val-013",
+      "val-014",
+      "val-015",
+      "val-016",
+      "val-017",
+      "val-018",
+      "val-019"
+    ],
+    "warmstart_log": [
+      {
+        "accuracy": 0.8829894973743436,
+        "ce": 0.34580724525076056,
+        "epoch": 1,
+        "value_mse": 9.559788734574829
+      },
+      {
+        "accuracy": 0.9000937734433608,
+        "ce": 0.3137555255580467,
+        "epoch": 2,
+        "value_mse": 4.674483666380634
+      },
+      {
+        "accuracy": 0.9027006751687922,
+        "ce": 0.3116199254967267,
+        "epoch": 3,
+        "value_mse": 3.598463616296034
+      },
+      {
+        "accuracy": 0.9037696924231058,
+        "ce": 0.30978746930191775,
+        "epoch": 4,
+        "value_mse": 2.7373222142167317
+      }
+    ]
+  },
+  "created_utc": "2026-12-05T15:25:15+00:00",
+  "data_hashes": {
+    "data/Konkan/Konkan-Section-Data.csv": "2d1eb8ceb52b018517c41799a58114981e924600df613ded8648a4f6e51f9842",
+    "data/Konkan/Konkan-Station-Data.csv": "1905afa26343fee3d2f6fca257891d3a7165a34ebdc0e4399d14d5af6d716ebe",
+    "data/Konkan/Konkan-Timetable.csv": "f0f2f1547f1ad055bc6ac980160ca9210c3228cb9bbf0fbe1b786676552d4530",
+    "data/Konkan/Konkan.cnf": "ca2cb98c88683d66585c50ee27031789b5efa85a5eb95cf887dcb623105e55f3",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-1.csv": "ea32f8919fd64043803d145bf4af6ab6490800af311c81ba936f9282f06ecb9d",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-10.csv": "8222fa09f96980c980ccba243c82c01aa26f1e8e1b464c824a63b676f3189ac8",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-2.csv": "f49b847093bcc6be78e9428a7f7049e4da31660188bc6ca37a064f4ce3091151",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-3.csv": "c23ae17ab6e9793c2993968bbce5a842bd1b959210ec9575be47529ebe8d6302",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-4.csv": "fb2ca01532a3d5e719e1a2f1ac39145bc7977b0d829788b7ada9867ee160c797",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-5.csv": "f8f8d050429105a248179eb4fb4dfd49a608eb1cced79f11ec54e8a55ec716da",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-6.csv": "83b288a68a7510202133e90599cab42241b6908278a527806a1680a26a9e1ba4",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-7.csv": "66656e3e6b762f4c6db876540d0176df83e499f0eb0f0ba9c60f4156ad802b57",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-8.csv": "a1b9f81b5ec6e16419dd514143cb10735a8ad2a91c774d02aa337b6e7efbc0d1",
+    "data/Konkan/perturbed_timetables/Konkan-Timetable-9.csv": "997f1819e3a5af2ff96097bf3a8459a78e6113fa184f1c6b1c34144159063e4e"
+  },
+  "git": {
+    "commit": "4cb22b305429961fe2375cdf4aa80d3156df050b",
+    "dirty": true
+  },
+  "label": "simulation, synthetic",
+  "packages": {
+    "gymnasium": "1.4.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "ortools": "9.15.6755",
+    "pandas": "3.1.2",
+    "pytest": "8.3.4",
+    "python": "3.13.11",
+    "sb3-contrib": "2.9.2",
+    "stable-baselines3": "2.9.2",
+    "torch": "2.15.0+cpu"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "scenario_id": null,
+  "seed": 0
+}

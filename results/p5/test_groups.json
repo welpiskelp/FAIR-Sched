@@ -1,0 +1,32 @@
+{
+  "heur_t10": [
+    "heur:0:1:1:600"
+  ],
+  "heur_t20": [
+    "heur:0:1:0:1200"
+  ],
+  "heur_t30": [
+    "heur:0:1:0:1800"
+  ],
+  "rl_t10": [
+    "rl:fair_l0.25_t10:0"
+  ],
+  "rl_t20": [
+    "rl:fair_l0.25_t20:0",
+    "rl:fair_l0.25_t20:1",
+    "rl:fair_l0.25_t20:2"
+  ],
+  "rl_t20_no_features": [
+    "rl:fair_l0.25_t20_basefeat:0",
+    "rl:fair_l0.25_t20_basefeat:1",
+    "rl:fair_l0.25_t20_basefeat:2"
+  ],
+  "rl_t20_no_penalty": [
+    "rl:abl_no_penalty:0",
+    "rl:abl_no_penalty:1",
+    "rl:abl_no_penalty:2"
+  ],
+  "rl_t30": [
+    "rl:fair_l0.25_t30:0"
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "heuristic": {
+    "1200": {
+      "base_val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_1200": 0.49567901234567896,
+        "total_delay_s": 437940.0
+      },
+      "n_eligible": 27,
+      "n_settings": 27,
+      "spec": "heur:0:1:0:1200",
+      "val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_1200": 0.49259259259259247,
+        "total_delay_s": 438444.0
+      }
+    },
+    "1800": {
+      "base_val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_1800": 0.31172839506172834,
+        "total_delay_s": 437940.0
+      },
+      "n_eligible": 27,
+      "n_settings": 27,
+      "spec": "heur:0:1:0:1800",
+      "val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_1800": 0.3104938271604939,
+        "total_delay_s": 438444.0
+      }
+    },
+    "600": {
+      "base_val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_600": 0.7611111111111111,
+        "total_delay_s": 437940.0
+      },
+      "n_eligible": 27,
+      "n_settings": 27,
+      "spec": "heur:0:1:1:600",
+      "val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_600": 0.7543209876543211,
+        "total_delay_s": 441594.0
+      }
+    }
+  },
+  "heuristic_base_equals_fcfs_entry_time_on_val": true,
+  "heuristic_selected_utc": "2026-12-05T04:35:10+00:00",
+  "label": "simulation, synthetic",
+  "rl": {
+    "1200": {
+      "config": "fair_l0.25_t20",
+      "eligible": true,
+      "n_eligible": 1,
+      "ppo_val": {
+        "completion": 0.9757201646090536,
+        "deadlocks": 0,
+        "starved_1200": 0.5890946502057613,
+        "total_delay_s": 1156828.0
+      },
+      "val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_1200": 0.6666666666666666,
+        "total_delay_s": 925560.0
+      }
+    },
+    "1800": {
+      "config": "fair_l0.25_t30",
+      "eligible": true,
+      "n_eligible": 2,
+      "ppo_val": {
+        "completion": 0.9757201646090536,
+        "deadlocks": 0,
+        "starved_1800": 0.4417695473251029,
+        "total_delay_s": 1156828.0
+      },
+      "val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_1800": 0.4234567901234568,
+        "total_delay_s": 635883.0
+      }
+    },
+    "600": {
+      "config": "fair_l0.25_t10",
+      "eligible": true,
+      "n_eligible": 2,
+      "ppo_val": {
+        "completion": 0.9757201646090536,
+        "deadlocks": 0,
+        "starved_600": 0.7810699588477366,
+        "total_delay_s": 1156828.0
+      },
+      "val": {
+        "completion": 1.0,
+        "deadlocks": 0,
+        "starved_600": 0.7450617283950617,
+        "total_delay_s": 797475.0
+      }
+    }
+  },
+  "rl_ablations": {
+    "abl_no_features": "fair_l0.25_t20_basefeat",
+    "abl_no_penalty": "abl_no_penalty"
+  },
+  "rl_seeds_by_tau": {
+    "1800": [
+      0
+    ],
+    "600": [
+      0
+    ]
+  },
+  "rl_seeds_note": "Compute deviation (2026-12-05, before any test run): the tau = 10 and 30 min RL configurations are evaluated with training seed 0 only; the primary tau = 20 min configuration and the ablations use seeds 0, 1, 2.",
+  "rl_selected_utc": "2026-12-05T10:45:29+00:00",
+  "rules": "docs/p5_protocol.md \u00a73"
+}

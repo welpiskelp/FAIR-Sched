@@ -1,0 +1,2 @@
+utc,phase,configurations,n_test_scenarios,protocol_sha256,selected_sha256,purpose
+2026-12-05T17:36:19+00:00,P5b,ppo3:0:live ppo3:1:live ppo3:2:live rl:fair_l0.25_t20:0:live rl:fair_l0.25_t20:1:live rl:fair_l0.25_t20:2:live rl:v2_delay:0 rl:v2_delay:1 rl:v2_delay:2 rl:v2_fair_l0.25_t20:0 rl:v2_fair_l0.25_t20:1 rl:v2_fair_l0.25_t20:2,40,45df49b22b9f0be484e503f8e59b9765844dc74640a924cf0122be47808b94d1,679ecd9757c84be021bfc73cc3a15920b9da15345b706347a11ac57c58cce3bd,single test evaluation of the P5b configurations chosen on validation

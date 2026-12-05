@@ -1,0 +1,5 @@
+policy,reference,tau_s,starvation_reduction,starvation_holm_p,total_delay_ratio,completion,reference_completion,deadlock_rate,reference_deadlock_rate,cond_starvation,cond_delay,cond_completion,cond_deadlocks,meets_target
+v2_fair,v2_delay,1200,-0.005308056872037836,0.6525986547875409,1.0032919242373965,1.0,1.0,0.0,0.0,False,True,True,True,False
+v2_fair,fcfs_entry_time,1200,-0.06421834236403767,0.0005558833942411923,0.9918833249689868,1.0,1.0,0.0,0.0,False,True,True,True,False
+v2_fair,mdf,1200,0.013028103480364983,0.6525986547875409,1.0135914872266216,1.0,1.0,0.0,0.0,False,True,True,True,False
+v2_fair,ppo,1200,0.09935461956521752,1.5048647205183293e-05,0.27671954561240925,1.0,0.9570987654320987,0.0,0.0,False,True,True,True,False

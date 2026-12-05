@@ -1,0 +1,5 @@
+fair_l0.25_t20 1
+fair_l0.25_t20 2
+fair_l0.25_t20_basefeat 0
+fair_l0.25_t20_basefeat 1
+fair_l0.25_t20_basefeat 2

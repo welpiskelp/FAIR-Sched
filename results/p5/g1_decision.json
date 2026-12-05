@@ -1,0 +1,69 @@
+{
+  "bootstrap": {
+    "B": 20000,
+    "seed": 20261204
+  },
+  "checker_failures_p5": 0,
+  "deadlocks_p5": 0,
+  "groups": {
+    "heur_t10": [
+      "heur:0:1:1:600"
+    ],
+    "heur_t20": [
+      "heur:0:1:0:1200"
+    ],
+    "heur_t30": [
+      "heur:0:1:0:1800"
+    ],
+    "rl_t10": [
+      "rl:fair_l0.25_t10:0"
+    ],
+    "rl_t20": [
+      "rl:fair_l0.25_t20:0",
+      "rl:fair_l0.25_t20:1",
+      "rl:fair_l0.25_t20:2"
+    ],
+    "rl_t20_no_features": [
+      "rl:fair_l0.25_t20_basefeat:0",
+      "rl:fair_l0.25_t20_basefeat:1",
+      "rl:fair_l0.25_t20_basefeat:2"
+    ],
+    "rl_t20_no_penalty": [
+      "rl:abl_no_penalty:0",
+      "rl:abl_no_penalty:1",
+      "rl:abl_no_penalty:2"
+    ],
+    "rl_t30": [
+      "rl:fair_l0.25_t30:0"
+    ]
+  },
+  "horizon_runs_p5": 57,
+  "label": "simulation, synthetic",
+  "meets_target_vs_fcfs_entry_time": {
+    "heur_t10": false,
+    "heur_t20": false,
+    "heur_t30": false,
+    "rl_t10": false,
+    "rl_t20": false,
+    "rl_t30": false
+  },
+  "meets_target_vs_mdf": {
+    "heur_t10": false,
+    "heur_t20": false,
+    "heur_t30": false,
+    "rl_t10": false,
+    "rl_t20": false,
+    "rl_t30": false
+  },
+  "meets_target_vs_ppo": {
+    "heur_t10": false,
+    "heur_t20": false,
+    "heur_t30": true,
+    "rl_t10": false,
+    "rl_t20": false,
+    "rl_t30": false
+  },
+  "rule": "docs/p5_protocol.md \u00a77",
+  "supporting_configs": [],
+  "verdict_rq2": "partly supported"
+}

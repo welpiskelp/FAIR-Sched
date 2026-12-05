@@ -1,0 +1,125 @@
+{
+  "argv": [
+    "C:\\Users\\HP\\Desktop\\Final Year Projects\\FAIR-Sched\\experiments\\p5_analysis.py"
+  ],
+  "config": {
+    "groups": {
+      "fcfs_entry_time": [
+        "fcfs_entry_time"
+      ],
+      "fcfs_random": [
+        "fcfs_random"
+      ],
+      "fcfs_train_id": [
+        "fcfs_train_id"
+      ],
+      "heur_t10": [
+        "heur:0:1:1:600"
+      ],
+      "heur_t20": [
+        "heur:0:1:0:1200"
+      ],
+      "heur_t30": [
+        "heur:0:1:0:1800"
+      ],
+      "khadilkar_rl": [
+        "khadilkar_rl_s0",
+        "khadilkar_rl_s1",
+        "khadilkar_rl_s2"
+      ],
+      "mdf": [
+        "mdf"
+      ],
+      "ppo": [
+        "ppo_s0",
+        "ppo_s1",
+        "ppo_s2"
+      ],
+      "rl_t10": [
+        "rl:fair_l0.25_t10:0"
+      ],
+      "rl_t20": [
+        "rl:fair_l0.25_t20:0",
+        "rl:fair_l0.25_t20:1",
+        "rl:fair_l0.25_t20:2"
+      ],
+      "rl_t20_no_features": [
+        "rl:fair_l0.25_t20_basefeat:0",
+        "rl:fair_l0.25_t20_basefeat:1",
+        "rl:fair_l0.25_t20_basefeat:2"
+      ],
+      "rl_t20_no_penalty": [
+        "rl:abl_no_penalty:0",
+        "rl:abl_no_penalty:1",
+        "rl:abl_no_penalty:2"
+      ],
+      "rl_t30": [
+        "rl:fair_l0.25_t30:0"
+      ]
+    },
+    "scenarios": [
+      "test-000",
+      "test-001",
+      "test-002",
+      "test-003",
+      "test-004",
+      "test-005",
+      "test-006",
+      "test-007",
+      "test-008",
+      "test-009",
+      "test-010",
+      "test-011",
+      "test-012",
+      "test-013",
+      "test-014",
+      "test-015",
+      "test-016",
+      "test-017",
+      "test-018",
+      "test-019",
+      "test-020",
+      "test-021",
+      "test-022",
+      "test-023",
+      "test-024",
+      "test-025",
+      "test-026",
+      "test-027",
+      "test-028",
+      "test-029",
+      "test-030",
+      "test-031",
+      "test-032",
+      "test-033",
+      "test-034",
+      "test-035",
+      "test-036",
+      "test-037",
+      "test-038",
+      "test-039"
+    ]
+  },
+  "created_utc": "2026-12-05T13:13:35+00:00",
+  "data_hashes": {},
+  "git": {
+    "commit": "472f1009ec5e520486716c015c7aeb1b0a984d4e",
+    "dirty": true
+  },
+  "label": "simulation, synthetic",
+  "packages": {
+    "gymnasium": "1.4.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "ortools": "9.15.6755",
+    "pandas": "3.1.2",
+    "pytest": "8.3.4",
+    "python": "3.13.11",
+    "sb3-contrib": "2.9.2",
+    "stable-baselines3": "2.9.2",
+    "torch": "2.15.0+cpu"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "scenario_id": null,
+  "seed": null
+}

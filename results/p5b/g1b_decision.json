@@ -1,0 +1,41 @@
+{
+  "addendum_to": "docs/g1_report.md (G1 verdict unchanged)",
+  "bootstrap": {
+    "B": 20000,
+    "seed": 20261204
+  },
+  "checker_failures": 0,
+  "deadlocks": 0,
+  "groups": {
+    "ppo_live": [
+      "ppo3:0:live",
+      "ppo3:1:live",
+      "ppo3:2:live"
+    ],
+    "rl_t20_live": [
+      "rl:fair_l0.25_t20:0:live",
+      "rl:fair_l0.25_t20:1:live",
+      "rl:fair_l0.25_t20:2:live"
+    ],
+    "v2_delay": [
+      "rl:v2_delay:0",
+      "rl:v2_delay:1",
+      "rl:v2_delay:2"
+    ],
+    "v2_fair": [
+      "rl:v2_fair_l0.25_t20:0",
+      "rl:v2_fair_l0.25_t20:1",
+      "rl:v2_fair_l0.25_t20:2"
+    ]
+  },
+  "horizon_runs": 6,
+  "label": "simulation, synthetic",
+  "meets_target": {
+    "fcfs_entry_time": false,
+    "mdf": false,
+    "ppo": false,
+    "v2_delay": false
+  },
+  "rule": "docs/p5b_protocol.md \u00a75",
+  "verdict_rq2_p5b": "not supported"
+}

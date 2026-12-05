@@ -1,0 +1,35 @@
+{
+  "chosen": "v2_fair_l0.25_t20",
+  "eligible": true,
+  "fcfs_entry_time_val": {
+    "completion": 1.0,
+    "deadlocks": 0,
+    "starved_1200": 0.49567901234567896,
+    "total_delay_s": 437940.0
+  },
+  "label": "simulation, synthetic",
+  "n_eligible": 3,
+  "rules": "docs/p5b_protocol.md \u00a73",
+  "selected_utc": "2026-12-05T16:31:41+00:00",
+  "tau_s": 1200,
+  "val": {
+    "rl:v2_fair_l0.25_t20:0": {
+      "completion": 1.0,
+      "deadlocks": 0,
+      "starved_1200": 0.532716049382716,
+      "total_delay_s": 434694.0
+    },
+    "rl:v2_fair_l1_t20:0": {
+      "completion": 1.0,
+      "deadlocks": 0,
+      "starved_1200": 0.5327160493827161,
+      "total_delay_s": 435636.0
+    },
+    "rl:v2_fair_l4_t20:0": {
+      "completion": 1.0,
+      "deadlocks": 0,
+      "starved_1200": 0.5339506172839507,
+      "total_delay_s": 436419.0
+    }
+  }
+}

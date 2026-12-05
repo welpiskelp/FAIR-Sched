@@ -1,0 +1,12 @@
+fair_l1_t20 0
+fair_l0.25_t20 0
+fair_l4_t20 0
+fair_l1_t10 0
+fair_l0.25_t10 0
+fair_l4_t10 0
+fair_l1_t30 0
+fair_l0.25_t30 0
+fair_l4_t30 0
+abl_no_penalty 0
+abl_no_penalty 1
+abl_no_penalty 2

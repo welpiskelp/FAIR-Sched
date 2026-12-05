@@ -1,0 +1,6 @@
+{'timesteps': 200000, 'mean_J': 22.480657364832247, 'mean_d': 4836.127187647444, 'frac_starved': 0.8314814814814815, 'mean_total_delay_s': 7743636.0, 'completed': 14, 'n': 20, 'best': True, 'eval_wall_s': 249.5}
+{'timesteps': 400000, 'mean_J': 18.464616928332823, 'mean_d': 3972.1808169319056, 'frac_starved': 0.7666666666666666, 'mean_total_delay_s': 11544801.0, 'completed': 2, 'n': 20, 'best': True, 'eval_wall_s': 305.4}
+{'timesteps': 600000, 'mean_J': 2.8982464994461083, 'mean_d': 623.4821546811984, 'frac_starved': 0.6746913580246914, 'mean_total_delay_s': 1737189.0, 'completed': 19, 'n': 20, 'best': True, 'eval_wall_s': 182.2}
+{'timesteps': 800000, 'mean_J': 2.027252004690305, 'mean_d': 436.1104026892288, 'frac_starved': 0.6691358024691357, 'mean_total_delay_s': 1276200.0, 'completed': 18, 'n': 20, 'best': True, 'eval_wall_s': 179.9}
+{'timesteps': 1000000, 'mean_J': 14.37998247235465, 'mean_d': 3093.478231701477, 'frac_starved': 0.7166666666666666, 'mean_total_delay_s': 1944597.0, 'completed': 19, 'n': 20, 'best': False, 'eval_wall_s': 174.7}
+{'timesteps': 1003520, 'mean_J': 1.696667490460151, 'mean_d': 364.99376534459844, 'frac_starved': 0.6919753086419753, 'mean_total_delay_s': 1070697.0, 'completed': 20, 'n': 20, 'best': True, 'eval_wall_s': 165.5}
