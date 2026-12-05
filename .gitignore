@@ -16,3 +16,7 @@ mlruns/
 results/p3/ppo/*/final_model.zip
 results/p5/rl/*/*/final_model.zip
 results/p5/rl/demos_*.npz
+
+# P6 trained models and demonstrations (large; rebuildable)
+results/p6/rl/*/*/final_model.zip
+results/p6/rl/demos_*.npz

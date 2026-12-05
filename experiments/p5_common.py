@@ -59,11 +59,11 @@ def make_policy(spec: str, net: dict, scen: dict):
         from sb3_contrib import MaskablePPO
 
         from src.envs import EnvDispatcher, RailDispatchEnv
-        from src.fairness.rl_config import V2_LIVENESS_S, rl_config
+        from src.fairness.rl_config import V2_LIVENESS_S, model_dir, rl_config
         torch.set_num_threads(1)
         if kind == "rl":
             name, seed, opt = a[0], int(a[1]), a[2:]
-            path = REPO_ROOT / "results" / "p5" / "rl" / name / f"seed{seed}" / "best_model.zip"
+            path = model_dir(name) / f"seed{seed}" / "best_model.zip"
             cfg = rl_config(name)
             features, live = cfg["features"], cfg["liveness_s"]
         else:

@@ -26,6 +26,18 @@ V2_PREFIX = "v2_"
 V2_LIVENESS_S = 600
 V2_LAMBDAS = (0.25, 1.0, 4.0)
 
+# P6 (docs/p6_protocol.md): "p6_age_" configs are the P5b v2 fairness config
+# with the R10 age features, trained on the faulty-observation env
+# (``src/envs/fault_env.py``, estimator view, fault level drawn per episode)
+# and warm-started from the privileged FCFS teacher (``src/faults/teacher.py``).
+P6_PREFIX = "p6_age_"
+
+
+def model_dir(name: str):
+    """Folder of a config's trained models."""
+    from src.data.loader import REPO_ROOT
+    return REPO_ROOT / "results" / ("p6" if name.startswith(P6_PREFIX) else "p5") / "rl" / name
+
 
 def sweep_name(lam: float, tau_s: int, features: str = "fairness") -> str:
     tag = "" if features == "fairness" else "_basefeat"
@@ -34,7 +46,12 @@ def sweep_name(lam: float, tau_s: int, features: str = "fairness") -> str:
 
 def rl_config(name: str) -> dict:
     """Parse a config name into {features, reward, lam, tau_s} (P5), plus
-    {liveness_s, warmstart} (P5b ``v2_`` configs; off for P5 configs)."""
+    {liveness_s, warmstart} (P5b ``v2_`` configs; off for P5 configs), plus
+    ``faults: True`` for P6 ``p6_age_`` configs."""
+    if name.startswith(P6_PREFIX):
+        cfg = dict(rl_config(V2_PREFIX + "fair_" + name[len(P6_PREFIX):]))
+        cfg.update(name=name, features="age", faults=True)
+        return cfg
     if name.startswith(V2_PREFIX):
         if name == "v2_delay":
             cfg = {"name": name, "features": "base", "reward": "delay", "lam": 0.0,
@@ -77,4 +94,8 @@ def ppo_config_for(name: str) -> dict:
     if cfg["warmstart"]:
         out["liveness_s"] = cfg["liveness_s"]
         out["warmstart"] = "behaviour cloning of FCFS entry_time on the train split (src/fairness/warmstart.py)"
+    if cfg.get("faults"):
+        out["warmstart"] = ("behaviour cloning of the privileged FCFS teacher on the faulty-observation env, "
+                            "train split x E5 levels (src/faults/teacher.py)")
+        out["fault_training"] = "estimator view; fault level uniform over the 8 E5 levels per episode"
     return out

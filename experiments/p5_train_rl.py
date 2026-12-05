@@ -19,6 +19,14 @@ value networks are fitted to FCFS demonstrations on the train split
 and the warm-started model is evaluated on validation as the timestep-0
 checkpoint. A delay-reward config is selected by mean total delay (as in P3).
 
+P6 ``p6_age_`` configs (docs/p6_protocol.md) train on the faulty-observation
+env (``src/envs/fault_env.py``: estimator view, fault level drawn per episode
+from the 8 E5 levels) with the age features, warm-started from
+``results/p6/rl/demos_age.npz`` (``experiments.p6_demos``). Their validation
+runs go through the fault wrapper: validation scenario k runs at E5 level
+``VAL_LEVELS[k % 8]`` with the fixed channel seed of that (scenario, level).
+Outputs go to ``results/p6/rl/<config>/seed<k>/``.
+
 Run:  python -m experiments.p5_train_rl <config> <seed>
 """
 
@@ -41,20 +49,24 @@ from src.envs import EnvDispatcher, RailDispatchEnv
 from src.envs.rail_env import D8_PENALTY_S
 from src.fairness.metrics import train_metrics
 from src.fairness.rl import load_refs, make_reward, run_components
-from src.fairness.rl_config import ppo_config_for, rl_config
+from src.envs.fault_env import FaultyDispatchEnv
+from src.fairness.rl_config import model_dir, ppo_config_for, rl_config
+from src.faults import E5_LEVELS, FaultSession, fault_seed
 from src.sim import STUDY_SIM_CONFIG, SimInstance, Simulator
 from src.utils.runlog import run_metadata, write_csv, write_json
 
 OUT = REPO_ROOT / "results" / "p5" / "rl"
 REFS = REPO_ROOT / "results" / "p5" / "reward_refs.json"
+VAL_LEVELS = tuple(E5_LEVELS)            # P6: validation scenario k runs at VAL_LEVELS[k % 8]
 
 
 def make_env(net, scenarios, seed, monitor_path, cfg, refs, threads):
     def f():
         torch.set_num_threads(threads)
-        return Monitor(RailDispatchEnv(net, scenarios, features=cfg["features"],
-                                       reward_fn=make_reward(cfg, refs), seed=seed,
-                                       liveness_s=cfg["liveness_s"]),
+        cls = FaultyDispatchEnv if cfg.get("faults") else RailDispatchEnv
+        return Monitor(cls(net, scenarios, features=cfg["features"],
+                           reward_fn=make_reward(cfg, refs), seed=seed,
+                           liveness_s=cfg["liveness_s"]),
                        str(monitor_path))
     return f
 
@@ -65,10 +77,15 @@ def evaluate(model, net, scenarios, cfg, refs) -> dict:
     tau, lam = cfg["tau_s"], cfg["lam"]
     d_ref, s_ref = refs["d_ref"], refs["s_ref"][tau]
     Js, mds, starved, totals, done = [], [], [], [], 0
-    for s in scenarios:
+    for k, s in enumerate(scenarios):
         snet, restr = apply_scenario(net, s)
         sim = Simulator(SimInstance.from_network(snet, restr), STUDY_SIM_CONFIG, seed=s["seed"])
-        res = sim.run(EnvDispatcher(model, env, "rl"))
+        if cfg.get("faults"):
+            lv = VAL_LEVELS[k % len(VAL_LEVELS)]
+            res = FaultSession(sim, E5_LEVELS[lv], "estimator", fault_seed(s["seed"], lv)).run(
+                EnvDispatcher(model, env, "rl"))
+        else:
+            res = sim.run(EnvDispatcher(model, env, "rl"))
         md, ms = run_components(snet, res.events, res.trains, res.t_end, restr, tau)
         tm = train_metrics(snet, res.events, res.trains, res.t_end, tau, restr, penalty_s=D8_PENALTY_S)
         Js.append(md / d_ref + lam * ms / s_ref)
@@ -116,7 +133,7 @@ def main(name: str, seed: int) -> int:
     cfg = rl_config(name)
     refs = load_refs(REFS)
     torch.set_num_threads(C["torch_threads_per_process"])
-    out = OUT / name / f"seed{seed}"
+    out = model_dir(name) / f"seed{seed}"
     out.mkdir(parents=True, exist_ok=True)
     net = build_network("Konkan")
     train, val = load_split("train"), load_split("val")
@@ -135,7 +152,7 @@ def main(name: str, seed: int) -> int:
         import numpy as np
 
         from src.fairness.warmstart import pretrain, returns
-        demo = dict(np.load(OUT / f"demos_{cfg['features']}.npz"))
+        demo = dict(np.load(model_dir(name).parent / f"demos_{cfg['features']}.npz"))
         G = returns(demo, cfg, refs, C["gamma"])
         bc_log = pretrain(model, demo, G, seed)
         del demo, G
@@ -149,7 +166,8 @@ def main(name: str, seed: int) -> int:
         cb._eval()
     venv.close()
     write_json(out / "run_metadata.json", run_metadata(
-        config={"ppo": C, "rl": cfg, "refs": refs, "warmstart_log": bc_log, "train_scenarios": [s["id"] for s in train],
+        config={"ppo": C, "rl": cfg, "refs": refs,
+                "val_levels": list(VAL_LEVELS) if cfg.get("faults") else None, "warmstart_log": bc_log, "train_scenarios": [s["id"] for s in train],
                 "val_scenarios": [s["id"] for s in val], "train_wall_s": round(time.perf_counter() - t0)},
         data_files=[p for p in (DATA_ROOT / "Konkan").rglob("*") if p.is_file()], seed=seed))
     return 0

@@ -94,19 +94,24 @@ def collect_demos(net: dict, scenarios: list[dict], features: str, taus=(600, 12
 
 def step_rewards(demo: dict, k: int, cfg: dict, refs: dict | None) -> np.ndarray:
     """Per-step rewards of episode k under a config's reward (same formula as
-    ``DelayReward`` / ``FairnessReward``; FCFS completes every run, so the D8
-    term is added only if it did not)."""
+    ``DelayReward`` / ``FairnessReward``). The D8 term of an episode that did
+    not complete is added at its last step when the demonstrations recorded
+    it (P6, ``s{k}_pen_*``); older demonstrations (P5b) must have completed."""
+    done = bool(demo[f"s{k}_completed"])
+    has_pen = f"s{k}_pen_d" in demo
+    if not done and not has_pen:
+        raise ValueError("demonstration run did not complete")
     if cfg["reward"] == "delay":
-        tot = demo[f"s{k}_total"]
-        r = -np.diff(tot) / 3600.0
-        if not bool(demo[f"s{k}_completed"]):
-            raise ValueError("demonstration run did not complete")
+        r = -np.diff(demo[f"s{k}_total"]) / 3600.0
+        if not done:
+            r[-1] -= float(demo[f"s{k}_pen_total"]) / 3600.0
         return r
     tau = cfg["tau_s"]
     J = demo[f"s{k}_md"] / refs["d_ref"] + cfg["lam"] * demo[f"s{k}_ms_{tau}"] / refs["s_ref"][tau]
-    if not bool(demo[f"s{k}_completed"]):
-        raise ValueError("demonstration run did not complete")
-    return -100.0 * np.diff(J)
+    r = -100.0 * np.diff(J)
+    if not done:
+        r[-1] -= 100.0 * float(demo[f"s{k}_pen_d"]) / refs["d_ref"]
+    return r
 
 
 def returns(demo: dict, cfg: dict, refs: dict | None, gamma: float) -> np.ndarray:

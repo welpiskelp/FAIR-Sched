@@ -84,8 +84,8 @@ class LiveWaiting:
                     self.spells[k].append((self.spell_W[k], self.spell_den[k]))
                 self.in_spell[k], self.spell_W[k], self.spell_den[k] = False, 0, 0
                 self.last_move[k] = t
-                if kind != "exit":
-                    self.pos[k] += 1
+                if kind != "exit":            # a P6 belief view gives the position (it can jump)
+                    self.pos[k] = e["pos"] if "pos" in e else self.pos[k] + 1
         self.seen = len(ev)
 
     # ------------------------------------------------------------- query

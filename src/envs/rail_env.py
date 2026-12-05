@@ -24,6 +24,14 @@ ready train is held until the next epoch).
                 resource and of the station beyond;
   ``fairness``  ``base`` plus current waiting spell, denials in the current
                 spell and total waiting so far (R8; used in P5).
+  ``age``       ``fairness`` plus the age of the newest information about the
+                train and a missing-report flag (R10, P6). They come from the
+                observed view (``src/faults/belief.py``); on the true
+                simulator both are 0.
+
+* **Observed state** (``obs_sim``, P6): observation and mask are computed
+  from ``obs_sim``, the simulator itself unless a subclass sets a belief view
+  (``src/envs/fault_env.py``); the reward always reads the true simulator.
 
 * **Reward:** pluggable (``reward_fn``). ``DelayReward`` (delay-only, P3):
   minus the live delay accrued by all trains since the previous step, in
@@ -51,10 +59,12 @@ from src.baselines.common import DelayTracker
 from src.data.scenarios import apply_scenario
 from src.sim import STUDY_SIM_CONFIG, SimInstance, Simulator
 
-FEATURE_SETS = ("base", "fairness")
+FEATURE_SETS = ("base", "fairness", "age")
 BASE_FEATURES = ("released", "on_line", "finished", "direction", "line_pos", "progress",
                  "ready", "feasible", "delay", "stay_left", "occ_next", "occ_beyond")
 FAIRNESS_FEATURES = ("spell_wait", "spell_denials", "total_wait")
+AGE_FEATURES = ("info_age", "overdue")
+AGE_NORM_S = 600
 GLOBAL_FEATURES = ("time", "n_on_line", "n_ready", "n_feasible")
 DELAY_NORM_S = 4 * 3600            # live delay feature: 4 h -> 1
 WAIT_NORM_S = 2 * 3600
@@ -100,12 +110,19 @@ class RailDispatchEnv(gym.Env):
         self._rng = random.Random(seed)
         self._k = 0
         self.n = len(net["trains"])
-        self.n_feat = len(BASE_FEATURES) + (len(FAIRNESS_FEATURES) if features == "fairness" else 0)
+        self.n_feat = (len(BASE_FEATURES) + (len(FAIRNESS_FEATURES) if features != "base" else 0)
+                       + (len(AGE_FEATURES) if features == "age" else 0))
         self.action_space = gym.spaces.Discrete(self.n + 1)
         self.observation_space = gym.spaces.Box(-1.0, 1.0, (self.n * self.n_feat + len(GLOBAL_FEATURES),),
                                                 np.float32)
         self._insts: dict[str, tuple] = {}
         self.sim = None
+        self._obs_sim = None
+
+    @property
+    def obs_sim(self):
+        """What the agent observes: the simulator, or a belief view (P6)."""
+        return self._obs_sim if self._obs_sim is not None else self.sim
 
     # ------------------------------------------------------------ episode
     def _instance(self, scen: dict):
@@ -146,7 +163,7 @@ class RailDispatchEnv(gym.Env):
         sim = self.sim
         while not sim.done and not sim.feasible_trains():
             sim.end_epoch()
-        if self.features == "fairness":
+        if self.features != "base":
             self._update_waiting()
 
     def step(self, action):
@@ -168,13 +185,14 @@ class RailDispatchEnv(gym.Env):
     def action_masks(self) -> np.ndarray:
         m = np.zeros(self.n + 1, dtype=bool)
         feas = []
-        if self.sim is not None and not self.sim.done:
-            feas = self.sim.feasible_trains()
+        osim = self.obs_sim
+        if osim is not None and not osim.done:
+            feas = osim.feasible_trains()
             for i in feas:
                 m[i] = True
         m[self.n] = True
         if (self.liveness_s is not None and feas
-                and self.sim.st.t - self.sim.st.last_progress_t >= self.liveness_s):
+                and osim.st.t - osim.st.last_progress_t >= self.liveness_s):
             m[self.n] = False
         return m
 
@@ -185,8 +203,8 @@ class RailDispatchEnv(gym.Env):
     # ------------------------------------------------------- observation
     def _update_waiting(self) -> None:
         """Waiting spells and denials from new hold events (fairness features)."""
-        ev = self.sim.st.events
-        idx = {tp.train_id: k for k, tp in enumerate(self.sim.inst.trains)}
+        ev = self.obs_sim.st.events
+        idx = {tp.train_id: k for k, tp in enumerate(self.obs_sim.inst.trains)}
         for e in ev[self._seen_events:]:
             k = idx.get(e.get("train"))
             if k is None:
@@ -204,7 +222,8 @@ class RailDispatchEnv(gym.Env):
         self._seen_events = len(ev)
 
     def _obs(self) -> np.ndarray:
-        sim, inst, st = self.sim, self.sim.inst, self.sim.st
+        sim = self.obs_sim
+        inst, st = sim.inst, sim.st
         t, n = st.t, self.n
         nst = (inst.n_resources + 1) // 2
         feas = set(sim.feasible_trains()) if not sim.done else set()
@@ -231,11 +250,14 @@ class RailDispatchEnv(gym.Env):
                 if p + 2 < len(tp.route):
                     br = tp.route[p + 2]
                     row[11] = (len(st.occ[br]) + st.resv[br]) / max(1, inst.capacity[br])
-            if self.features == "fairness":
+            if self.features != "base":
                 s0 = self._spell_start[i]
                 row[12] = (t - s0) / WAIT_NORM_S if s0 is not None else 0.0
                 row[13] = self._spell_denials[i] / DENIAL_NORM
                 row[14] = (self._wait[i] + (t - s0 if s0 is not None else 0)) / WAIT_NORM_S
+            if self.features == "age" and hasattr(sim, "info_age"):
+                row[15] = sim.info_age(i) / AGE_NORM_S
+                row[16] = 1.0 if sim.overdue(i) else 0.0
         g = np.array([t / max(1, sim.horizon_s),
                       sum(1 for i in range(n) if st.pos[i] >= 0 and not st.finished[i]) / n,
                       len(ready) / n, len(feas) / n], dtype=np.float32)
@@ -251,7 +273,7 @@ class EnvDispatcher:
 
     def reset(self, sim) -> None:
         e = self.env
-        e.sim, e.tracker = sim, DelayTracker(sim.inst)
+        e.sim, e.tracker, e._obs_sim = sim, DelayTracker(sim.inst), None
         e._spell_start = [None] * e.n
         e._spell_denials = [0] * e.n
         e._wait = [0] * e.n
@@ -261,7 +283,7 @@ class EnvDispatcher:
         e = self.env
         if not sim.feasible_trains():
             return None
-        if e.features == "fairness":
+        if e.features != "base":
             e._update_waiting()
         a, _ = self.model.predict(e._obs(), action_masks=e.action_masks(), deterministic=True)
         a = int(a)
