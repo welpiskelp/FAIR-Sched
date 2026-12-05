@@ -30,6 +30,12 @@ ready train is held until the next epoch).
   units of ``scale_s``; at a deadlock or horizon stop, minus the D8 penalty
   for every unfinished train.
 
+* **Liveness mask** (``liveness_s``, P5b; off by default, so P3/P5 are
+  unchanged): end-epoch is masked while a feasible train exists and nothing
+  has moved on the line (entry, move or exit) for ``liveness_s`` seconds. The
+  policy must then move some feasible train of its choice. It prevents the
+  stall fixed point of a deterministic policy that keeps holding (P5 finding).
+
 Scenarios are drawn per reset from the given list with the env's seeded RNG,
 or taken in order with ``cycle=True``.
 """
@@ -82,13 +88,14 @@ class RailDispatchEnv(gym.Env):
 
     def __init__(self, net: dict, scenarios: list[dict], sim_config=STUDY_SIM_CONFIG,
                  features: str = "base", reward_fn=None, seed: int = 0, cycle: bool = False,
-                 max_steps: int | None = None):
+                 max_steps: int | None = None, liveness_s: int | None = None):
         if features not in FEATURE_SETS:
             raise ValueError(f"unknown feature set {features!r}")
         if not scenarios:
             raise ValueError("no scenarios")
         self.net, self.scenarios, self.cfg = net, scenarios, sim_config
         self.features, self.cycle, self.max_steps = features, cycle, max_steps
+        self.liveness_s = liveness_s
         self.reward_fn = reward_fn or DelayReward()
         self._rng = random.Random(seed)
         self._k = 0
@@ -160,10 +167,15 @@ class RailDispatchEnv(gym.Env):
 
     def action_masks(self) -> np.ndarray:
         m = np.zeros(self.n + 1, dtype=bool)
+        feas = []
         if self.sim is not None and not self.sim.done:
-            for i in self.sim.feasible_trains():
+            feas = self.sim.feasible_trains()
+            for i in feas:
                 m[i] = True
         m[self.n] = True
+        if (self.liveness_s is not None and feas
+                and self.sim.st.t - self.sim.st.last_progress_t >= self.liveness_s):
+            m[self.n] = False
         return m
 
     def _info(self) -> dict:

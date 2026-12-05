@@ -4,7 +4,9 @@ Policy specs (strings, so jobs can go through a process pool):
 
 * ``heur:<w_wait>:<w_den>:<w_move>:<tau_s>``: R7 heuristic (``src/fairness/heuristic.py``);
 * ``rl:<config>:<seed>``: R8 model ``results/p5/rl/<config>/seed<k>/best_model.zip``,
-  deterministic.
+  deterministic; with the config's liveness mask (P5b ``v2_`` configs);
+* ``rl:<config>:<seed>:live`` / ``ppo3:<seed>:live``: a P5 R8 model / the P3
+  delay-only PPO model run with the P5b liveness mask added (no retraining).
 
 Every run uses the scenario's own seed (paired design), goes through the
 independent checker, and yields per-train rows in the P4 cache format
@@ -52,19 +54,30 @@ def make_policy(spec: str, net: dict, scen: dict):
     kind, *a = spec.split(":")
     if kind == "heur":
         return FairnessHeuristic(float(a[0]), float(a[1]), float(a[2]), int(a[3]), name=spec)
-    if kind == "rl":
+    if kind in ("rl", "ppo3"):
         import torch
         from sb3_contrib import MaskablePPO
 
         from src.envs import EnvDispatcher, RailDispatchEnv
-        from src.fairness.rl_config import rl_config
+        from src.fairness.rl_config import V2_LIVENESS_S, rl_config
         torch.set_num_threads(1)
-        name, seed = a[0], int(a[1])
-        key = (name, seed)
+        if kind == "rl":
+            name, seed, opt = a[0], int(a[1]), a[2:]
+            path = REPO_ROOT / "results" / "p5" / "rl" / name / f"seed{seed}" / "best_model.zip"
+            cfg = rl_config(name)
+            features, live = cfg["features"], cfg["liveness_s"]
+        else:
+            name, seed, opt = "ppo3", int(a[0]), a[1:]
+            path = REPO_ROOT / "results" / "p3" / "ppo" / f"seed{seed}" / "best_model.zip"
+            features, live = "base", None
+        if opt == ["live"]:
+            live = V2_LIVENESS_S
+        elif opt:
+            raise ValueError(spec)
+        key = (str(path),)
         if key not in _CACHE:
-            _CACHE[key] = MaskablePPO.load(REPO_ROOT / "results" / "p5" / "rl" / name / f"seed{seed}"
-                                           / "best_model.zip", device="cpu")
-        env = RailDispatchEnv(net, [scen], features=rl_config(name)["features"])
+            _CACHE[key] = MaskablePPO.load(path, device="cpu")
+        env = RailDispatchEnv(net, [scen], features=features, liveness_s=live)
         return EnvDispatcher(_CACHE[key], env, spec)
     raise ValueError(spec)
 

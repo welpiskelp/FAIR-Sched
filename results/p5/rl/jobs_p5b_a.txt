@@ -1,0 +1,6 @@
+v2_fair_l0.25_t20 0
+v2_fair_l1_t20 0
+v2_fair_l4_t20 0
+v2_delay 0
+v2_delay 1
+v2_delay 2

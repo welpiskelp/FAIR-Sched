@@ -12,6 +12,13 @@ Outputs in ``results/p5/rl/<config>/seed<k>/``: ``monitor.*.csv``,
 tau and total delay per checkpoint), ``best_model.zip``, ``final_model.zip``
 (untracked), ``run_metadata.json``.
 
+P5b ``v2_`` configs (docs/p5b_protocol.md) add the liveness mask (training
+envs and evaluation alike) and the FCFS warm start: before PPO, the policy and
+value networks are fitted to FCFS demonstrations on the train split
+(``results/p5/rl/demos_<features>.npz``, built by ``experiments.p5b_demos``),
+and the warm-started model is evaluated on validation as the timestep-0
+checkpoint. A delay-reward config is selected by mean total delay (as in P3).
+
 Run:  python -m experiments.p5_train_rl <config> <seed>
 """
 
@@ -46,14 +53,15 @@ def make_env(net, scenarios, seed, monitor_path, cfg, refs, threads):
     def f():
         torch.set_num_threads(threads)
         return Monitor(RailDispatchEnv(net, scenarios, features=cfg["features"],
-                                       reward_fn=make_reward(cfg, refs), seed=seed),
+                                       reward_fn=make_reward(cfg, refs), seed=seed,
+                                       liveness_s=cfg["liveness_s"]),
                        str(monitor_path))
     return f
 
 
 def evaluate(model, net, scenarios, cfg, refs) -> dict:
     """Deterministic run on each scenario: mean J and its parts (frozen metrics)."""
-    env = RailDispatchEnv(net, scenarios, features=cfg["features"])
+    env = RailDispatchEnv(net, scenarios, features=cfg["features"], liveness_s=cfg["liveness_s"])
     tau, lam = cfg["tau_s"], cfg["lam"]
     d_ref, s_ref = refs["d_ref"], refs["s_ref"][tau]
     Js, mds, starved, totals, done = [], [], [], [], 0
@@ -69,8 +77,10 @@ def evaluate(model, net, scenarios, cfg, refs) -> dict:
         totals.append(sum(m.delay_s for m in tm))
         done += res.status == "completed"
     n = len(scenarios)
-    return {"mean_J": sum(Js) / n, "mean_d": sum(mds) / n, "frac_starved": sum(starved) / n,
-            "mean_total_delay_s": sum(totals) / n, "completed": done, "n": n}
+    out = {"mean_J": sum(Js) / n, "mean_d": sum(mds) / n, "frac_starved": sum(starved) / n,
+           "mean_total_delay_s": sum(totals) / n, "completed": done, "n": n}
+    out["score"] = out["mean_total_delay_s"] if cfg["reward"] == "delay" else out["mean_J"]
+    return out
 
 
 class ValCallback(BaseCallback):
@@ -90,9 +100,9 @@ class ValCallback(BaseCallback):
     def _eval(self):
         t0 = time.perf_counter()
         r = evaluate(self.model, self.net, self.val, self.cfg, self.refs)
-        best = r["mean_J"] < self.best
+        best = r["score"] < self.best
         if best:
-            self.best = r["mean_J"]
+            self.best = r["score"]
             self.model.save(self.out / "best_model.zip")
         row = {"timesteps": self.num_timesteps, **r, "best": best,
                "eval_wall_s": round(time.perf_counter() - t0, 1)}
@@ -120,13 +130,26 @@ def main(name: str, seed: int) -> int:
     rows: list[dict] = []
     cb = ValCallback(net, val, C["eval_every_timesteps"], out, rows, cfg, refs)
     t0 = time.perf_counter()
+    bc_log = None
+    if cfg["warmstart"]:
+        import numpy as np
+
+        from src.fairness.warmstart import pretrain, returns
+        demo = dict(np.load(OUT / f"demos_{cfg['features']}.npz"))
+        G = returns(demo, cfg, refs, C["gamma"])
+        bc_log = pretrain(model, demo, G, seed)
+        del demo, G
+        write_csv(out / "warmstart.csv", bc_log)
+        cb.model = model
+        cb.num_timesteps = 0
+        cb._eval()                    # timestep-0 checkpoint: the warm-started policy
     model.learn(C["total_timesteps"], callback=cb)
     model.save(out / "final_model.zip")
     if not rows or rows[-1]["timesteps"] < model.num_timesteps:
         cb._eval()
     venv.close()
     write_json(out / "run_metadata.json", run_metadata(
-        config={"ppo": C, "rl": cfg, "refs": refs, "train_scenarios": [s["id"] for s in train],
+        config={"ppo": C, "rl": cfg, "refs": refs, "warmstart_log": bc_log, "train_scenarios": [s["id"] for s in train],
                 "val_scenarios": [s["id"] for s in val], "train_wall_s": round(time.perf_counter() - t0)},
         data_files=[p for p in (DATA_ROOT / "Konkan").rglob("*") if p.is_file()], seed=seed))
     return 0

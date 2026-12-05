@@ -20,6 +20,12 @@ PRIMARY_TAU_S = 1200
 SWEEP_LAMBDAS = (0.25, 1.0, 4.0)
 SEEDS = (0, 1, 2)
 
+# P5b (docs/p5b_protocol.md): "v2_" configs add the liveness mask and the
+# FCFS warm start; budget, network and PPO hyperparameters stay frozen.
+V2_PREFIX = "v2_"
+V2_LIVENESS_S = 600
+V2_LAMBDAS = (0.25, 1.0, 4.0)
+
 
 def sweep_name(lam: float, tau_s: int, features: str = "fairness") -> str:
     tag = "" if features == "fairness" else "_basefeat"
@@ -27,7 +33,23 @@ def sweep_name(lam: float, tau_s: int, features: str = "fairness") -> str:
 
 
 def rl_config(name: str) -> dict:
-    """Parse a config name into {features, reward, lam, tau_s}."""
+    """Parse a config name into {features, reward, lam, tau_s} (P5), plus
+    {liveness_s, warmstart} (P5b ``v2_`` configs; off for P5 configs)."""
+    if name.startswith(V2_PREFIX):
+        if name == "v2_delay":
+            cfg = {"name": name, "features": "base", "reward": "delay", "lam": 0.0,
+                   "tau_s": PRIMARY_TAU_S}
+        else:
+            cfg = dict(rl_config(name[len(V2_PREFIX):]))
+            cfg["name"] = name
+        cfg.update(liveness_s=V2_LIVENESS_S, warmstart=True)
+        return cfg
+    cfg = _p5_config(name)
+    cfg.update(liveness_s=None, warmstart=False)
+    return cfg
+
+
+def _p5_config(name: str) -> dict:
     if name == "abl_no_penalty":
         return {"name": name, "features": "fairness", "reward": "fairness", "lam": 0.0,
                 "tau_s": PRIMARY_TAU_S}
@@ -47,6 +69,12 @@ def ppo_config_for(name: str) -> dict:
     cfg = rl_config(name)
     out = dict(PPO_CONFIG)
     out["features"] = cfg["features"]
-    out["reward"] = f"FairnessReward(lam={cfg['lam']:g}, tau_s={cfg['tau_s']})"
-    out["selection_metric"] = "mean validation objective J incl. D8 penalty (lower is better)"
+    if cfg["reward"] == "delay":
+        out["reward"] = "delay"
+    else:
+        out["reward"] = f"FairnessReward(lam={cfg['lam']:g}, tau_s={cfg['tau_s']})"
+        out["selection_metric"] = "mean validation objective J incl. D8 penalty (lower is better)"
+    if cfg["warmstart"]:
+        out["liveness_s"] = cfg["liveness_s"]
+        out["warmstart"] = "behaviour cloning of FCFS entry_time on the train split (src/fairness/warmstart.py)"
     return out

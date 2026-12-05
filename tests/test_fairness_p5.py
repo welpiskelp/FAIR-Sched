@@ -123,16 +123,58 @@ def test_reward_return_equals_minus_objective(net):
 
 def test_rl_configs_change_only_features_and_reward():
     from src.baselines.ppo_config import PPO_CONFIG
-    for name in ("fair_l1_t20", "fair_l0.25_t10_basefeat", "abl_no_penalty"):
+    for name in ("fair_l1_t20", "fair_l0.25_t10_basefeat", "abl_no_penalty", "v2_fair_l1_t20", "v2_delay"):
         c = ppo_config_for(name)
         diff = {k for k in PPO_CONFIG if PPO_CONFIG[k] != c[k]}
         assert diff <= {"features", "reward", "selection_metric"}
+        assert set(c) - set(PPO_CONFIG) <= {"liveness_s", "warmstart"}
         assert c["net_arch"] == PPO_CONFIG["net_arch"]
         assert c["total_timesteps"] == PPO_CONFIG["total_timesteps"]
     assert rl_config("fair_l0.25_t10_basefeat") == {
         "name": "fair_l0.25_t10_basefeat", "features": "base", "reward": "fairness",
-        "lam": 0.25, "tau_s": 600}
+        "lam": 0.25, "tau_s": 600, "liveness_s": None, "warmstart": False}
     assert rl_config("abl_no_penalty")["lam"] == 0.0
+    v2 = rl_config("v2_fair_l1_t20")
+    assert (v2["features"], v2["lam"], v2["tau_s"], v2["warmstart"]) == ("fairness", 1.0, 1200, True)
+    assert v2["liveness_s"] == 600 and rl_config("v2_delay")["reward"] == "delay"
+
+
+def test_liveness_mask_forces_a_move_after_a_stall(net):
+    from src.envs import RailDispatchEnv
+    s = scenario(1)
+    env = RailDispatchEnv(net, [s], features="base", liveness_s=600)
+    env.reset()
+    n = env.n
+    steps = 0
+    while env.action_masks()[n] and steps < 200:      # keep ending epochs while allowed
+        env.step(n)
+        steps += 1
+    m = env.action_masks()
+    st = env.sim.st
+    assert not m[n] and m[:n].any()
+    assert st.t - st.last_progress_t >= 600
+    off = RailDispatchEnv(net, [s], features="base")  # default: no liveness, P3/P5 unchanged
+    off.reset()
+    for _ in range(steps):
+        off.step(n)
+    assert off.action_masks()[n]
+
+
+def test_warmstart_rewards_match_the_env_and_objective(net):
+    from src.fairness.warmstart import collect_demos, returns, step_rewards
+    s = scenario(6)
+    d = collect_demos(net, [s], "fairness", liveness_s=600, every=1)
+    cfg = {"reward": "fairness", "lam": 2.0, "tau_s": 600}
+    refs = {"d_ref": 200.0, "s_ref": {600: 5.0}}
+    snet, restr = apply_scenario(net, s)
+    res = Simulator(SimInstance.from_network(snet, restr), STUDY_SIM_CONFIG, seed=s["seed"]).run(
+        FCFS("entry_time"))
+    J = objective_value(snet, res.events, res.trains, res.t_end, restr, 2.0, 600, 200.0, 5.0)
+    assert step_rewards(d, 0, cfg, refs).sum() == pytest.approx(-100.0 * J, rel=1e-9)
+    G = returns(d, cfg, refs, 1.0)
+    assert G[0] == pytest.approx(-100.0 * J, rel=1e-6)
+    assert (d["acts"] < 81).all()                     # FCFS always moves a feasible train
+    assert d["masks"][np.arange(len(d["acts"])), d["acts"]].all()
 
 
 def test_wilcoxon_exact_and_normal_by_hand():
@@ -154,3 +196,26 @@ def test_wilcoxon_exact_and_normal_by_hand():
     import math
     assert r["p"] == pytest.approx(math.erfc(z / math.sqrt(2)))
     assert holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+
+
+def test_g1_analysis_dry_run_on_validation_baselines(tmp_path):
+    """Every step of experiments/p5_analysis.py on the P3 validation runs, with
+    baselines standing in for the P5 groups (no P5 or test data involved)."""
+    from experiments import p5_analysis as pa
+    from experiments.p5_common import P4_CACHE
+    if not P4_CACHE.exists():
+        pytest.skip("P4 per-train cache not built (results/runs is untracked)")
+    groups = {"heur_t10": ["fcfs_train_id"], "heur_t20": ["fcfs_random"], "heur_t30": ["mdf"],
+              "rl_t10": ["khadilkar_rl_s0"], "rl_t20": ["khadilkar_rl_s0", "khadilkar_rl_s1"],
+              "rl_t30": ["khadilkar_rl_s2"], "rl_t20_no_penalty": ["ppo_s0", "ppo_s1", "ppo_s2"],
+              "heur_t20_no_wait": ["fcfs_train_id"]}
+    assert pa.main("val", tmp_path, groups, [], []) == 0
+    dec = json.loads((tmp_path / "g1_decision.json").read_text(encoding="utf-8"))
+    assert dec["verdict_rq2"] in ("supported", "partly supported", "not supported")
+    assert set(dec["meets_target_vs_ppo"]) == {"heur_t10", "heur_t20", "heur_t30", "rl_t10", "rl_t20", "rl_t30"}
+    import csv
+    comps = list(csv.DictReader(open(tmp_path / "comparisons.csv", encoding="utf-8")))
+    assert len(comps) == 6 * 2 * 3
+    abl = list(csv.DictReader(open(tmp_path / "ablations.csv", encoding="utf-8")))
+    assert len(abl) == 4 * 3
+    assert (tmp_path / "pareto_test.png").exists()

@@ -15,3 +15,4 @@ mlruns/
 # PPO final checkpoints (the selected best_model.zip is tracked)
 results/p3/ppo/*/final_model.zip
 results/p5/rl/*/*/final_model.zip
+results/p5/rl/demos_*.npz
