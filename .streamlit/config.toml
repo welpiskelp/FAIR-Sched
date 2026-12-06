@@ -1,0 +1,16 @@
+# FAIR-Rail results UI (P7): dark signal-panel theme. Colours: ui/theme.py.
+[theme]
+base = "dark"
+primaryColor = "#46c2ae"
+backgroundColor = "#0e1b20"
+secondaryBackgroundColor = "#13232a"
+textColor = "#e2ebe7"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+
+[client]
+toolbarMode = "viewer"

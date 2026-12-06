@@ -29,8 +29,8 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 from src.ui import data as D  # noqa: E402
 
 APP = str(Path(__file__).resolve().parents[1] / "ui" / "app.py")
-VIEWS = ["Run browser", "Time–station diagram", "Delay and fairness distributions", "Fairness–efficiency plot",
-         "Policy comparison", "Streaming health"]
+VIEWS = ["Corridor replay", "Stored runs", "Delay and waiting", "Fairness against delay", "Policy comparisons",
+         "Streaming pipeline"]
 
 
 def _app(view: str) -> AppTest:
@@ -68,7 +68,7 @@ def test_read_only_and_labelled(view):
 
 def test_run_browser_equals_files():
     for label, path in D.available(D.RUN_FILES).items():
-        at = _app("Run browser")
+        at = _app("Stored runs")
         at.selectbox[0].set_value(label).run()
         _same(at.dataframe[0].value, pd.read_csv(path))
         assert at.metric[0].value == str(len(pd.read_csv(path)))
@@ -76,7 +76,7 @@ def test_run_browser_equals_files():
 
 def test_run_browser_filter_is_a_row_subset():
     path = D.RUN_FILES["P6 observation faults (E5), test"]
-    at = _app("Run browser")
+    at = _app("Stored runs")
     at.selectbox[0].set_value("P6 observation faults (E5), test").run()
     at.multiselect[0].set_value(["fcfs|oracle|none"]).run()
     exp = pd.read_csv(path)
@@ -86,7 +86,7 @@ def test_run_browser_filter_is_a_row_subset():
 def test_summaries_and_plot_equal_files():
     for label, path in D.available(D.SUMMARY_FILES).items():
         df = pd.read_csv(path)
-        at = _app("Fairness–efficiency plot")
+        at = _app("Fairness against delay")
         at.selectbox[0].set_value(label).run()
         keep = ["group", "runs"] + [c for m in ("total_delay_s", "starved_1200")
                                     for c in (m, f"{m}_ci95_lo", f"{m}_ci95_hi")]
@@ -95,7 +95,7 @@ def test_summaries_and_plot_equal_files():
         pts = _chart_data(at)[0]
         assert _arr(pts["x"]) == df["total_delay_s"].tolist() and _arr(pts["y"]) == df["starved_1200"].tolist()
 
-        at = _app("Delay and fairness distributions")
+        at = _app("Delay and waiting")
         at.selectbox[0].set_value(label).run()
         shown = at.dataframe[0].value
         _same(shown, df[list(shown.columns)])
@@ -104,14 +104,14 @@ def test_summaries_and_plot_equal_files():
 def test_comparisons_equal_files():
     for label, path in D.available(D.COMPARISON_FILES).items():
         df = pd.read_csv(path)
-        at = _app("Policy comparison")
+        at = _app("Policy comparisons")
         at.selectbox[0].set_value(label).run()
         _same(at.dataframe[0].value, df)
         assert _arr(_chart_data(at)[0]["x"]) == df["ratio"].tolist()
 
 
 def test_time_station_shows_stored_train_records():
-    at = _app("Time–station diagram")
+    at = _app("Corridor replay")
     folder = at.selectbox[0].value
     f = Path(at.selectbox[1].value) if not isinstance(at.selectbox[1].value, Path) else at.selectbox[1].value
     f = D.trace_files()[folder][0] if not f.is_absolute() else f
@@ -124,13 +124,33 @@ def test_time_station_shows_stored_train_records():
 def test_streaming_view_equals_files():
     if not D.STREAM_FILES["runs"].exists():
         pytest.skip("E6 not run yet")
-    at = _app("Streaming health")
+    at = _app("Streaming pipeline")
     _same(at.dataframe[0].value, pd.read_csv(D.STREAM_FILES["runs"]))
     if D.STREAM_FILES["load"].exists():
         _same(at.dataframe[1].value, pd.read_csv(D.STREAM_FILES["load"]))
     if D.STREAM_FILES["checks"].exists():
         ck = json.loads(D.STREAM_FILES["checks"].read_text(encoding="utf-8"))
-        assert at.metric[0].value == ("pass" if ck["pass"] else "FAIL")
+        e6 = [m for m in at.metric if m.label == "E6 checks"]
+        assert e6 and e6[0].value == ("pass" if ck["pass"] else "FAIL")
+
+
+def test_replay_positions_come_from_latest_stored_event():
+    """Each replay marker is the train's latest stored event at the frame time."""
+    folders = D.trace_files()
+    if not folders:
+        pytest.skip("no stored trace")
+    f = next(iter(folders.values()))[0]
+    _, events, _, _ = D.read_trace(f)
+    pos = D.replay_positions(events, 600)
+    per = {}
+    for e in events:
+        if e.get("ev") in ("enter", "move", "hold", "exit"):
+            per.setdefault(e["train"], []).append(e)
+    for r in pos.sample(min(400, len(pos)), random_state=0).itertuples():
+        latest = [e for e in per[r.train] if e["t"] <= r.frame_t][-1]
+        assert (latest["ev"], latest["t"]) == (r.event, r.event_t) and latest["ev"] != "exit"
+        assert r.resource == (latest.get("at") if latest["ev"] == "hold" else latest.get("to"))
+        assert (r.state == D.POLICY_HOLD) == (latest["ev"] == "hold" and bool(latest.get("feasible")))
 
 
 def test_trace_points_are_stored_events():

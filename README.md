@@ -15,7 +15,7 @@ A simulation study on the Konkan corridor. It is **not** a real signalling or co
 | P4 | Pre-registration (D8, D9), bias analysis, gate G0 | Done: G0 passed |
 | P5 | R7 fairness heuristic, R8 fairness-aware RL, E3 sweep, E4 ablations, gate G1 | G1 report written (RQ2: partly supported by rule, not in substance); P5b addendum, RL v2 (liveness mask + FCFS warm start): not supported. Approved (owner moved on to P6, 2026-12-06) |
 | P6 | R9 fault wrapper, R10 estimator and age-aware RL, E5 sweeps, gate G2 | G2 report written (RQ3: partly supported; increases significant but below 10%). Approved 2026-12-06; P0–P6 frozen at tag `p0-p6-frozen` |
-| P7 | R11 Kafka streaming pipeline, R12 results UI, E6 checks (no research claims) | Pipeline, UI and tests done; E6 run pending |
+| P7 | R11 Kafka streaming pipeline, R12 results UI, E6 checks (no research claims) | Done: E6 passes (streamed = in-process at every fault level); awaiting approval |
 
 ## Setup
 
@@ -102,6 +102,7 @@ results/            result files (results/p0–p7/ are tracked; results/runs/ an
 - [`docs/p6_protocol.md`](docs/p6_protocol.md): P6 fault model, observation modes, age-aware RL, E5 runs and RQ3 verdict rule (committed before any training or test run).
 - [`docs/g2_report.md`](docs/g2_report.md): the G2 gate report (RQ3 verdict).
 - [`docs/p7_protocol.md`](docs/p7_protocol.md): P7 streaming pipeline, record schema, E6 checks and results UI rules (committed before any E6 run).
+- [`docs/p7_report.md`](docs/p7_report.md): P7 results: E6 checks, wall-clock and simulated latency, the results UI.
 
 ## Rules
 

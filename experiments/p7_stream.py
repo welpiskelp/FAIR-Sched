@@ -349,7 +349,11 @@ def report() -> int:
                             if r.get(k) not in (None, "")}
                  for r in load_rows},
     }
-    out["load_all_equal"] = all(_b(r.get("equal_inprocess", "True")) and _b(r.get("output_equal", "True")) for r in load_rows) if load_rows else None
+    # a blank cell means the check does not apply to that row (bursts have no in-process run,
+    # concurrent runs no burst output); only filled cells count
+    load_flags = [r.get(k, "") for r in load_rows for k in ("equal_inprocess", "loop_replay_ok", "output_equal")]
+    out["load_checks"] = sum(v != "" for v in load_flags)
+    out["load_all_equal"] = all(_b(v) for v in load_flags if v != "") if load_rows else None
     out["pass"] = (out["zero_fault_streamed_equals_inprocess"] == out["zero_fault_runs"] > 0
                    and out["zero_fault_streamed_equals_oracle"] == out["zero_fault_runs_with_oracle"]
                    and out["faulted_streamed_equals_inprocess"] == out["faulted_runs"]

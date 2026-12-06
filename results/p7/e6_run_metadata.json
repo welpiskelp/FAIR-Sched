@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "C:\\Users\\HP\\Desktop\\Final Year Projects\\FAIR-Sched\\experiments\\p7_stream.py",
+    "all",
+    "3"
+  ],
+  "config": {
+    "jobs": 135,
+    "kafka_image": "apache/kafka:4.1.1 sha256:0bc1bb2478f45b6cea78864df86acdc11e8df2c5172477819a4d12942cbe5d40",
+    "split": "val",
+    "workers": 3
+  },
+  "created_utc": "2026-12-06T08:39:01+00:00",
+  "data_hashes": {},
+  "git": {
+    "commit": "1bc179a768b3d23fa070b126ed5ab20dbfd161c4",
+    "dirty": true
+  },
+  "label": "simulation, synthetic",
+  "packages": {
+    "gymnasium": "1.4.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "ortools": "9.15.6755",
+    "pandas": "3.1.2",
+    "pytest": "8.3.4",
+    "python": "3.13.11",
+    "sb3-contrib": "2.9.2",
+    "stable-baselines3": "2.9.2",
+    "torch": "2.15.0+cpu"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "scenario_id": null,
+  "seed": null,
+  "wall_s": 2110
+}

@@ -127,3 +127,87 @@ def time_station_points(events: list[dict]) -> pd.DataFrame:
         elif e.get("ev") == "exit" and frm and _STN.match(frm):
             rows.append({"train": e["train"], "t_s": e["t"], "station": frm, "event": "exit"})
     return pd.DataFrame(rows, columns=["train", "t_s", "station", "event"])
+
+
+# ------------------------------------------------------------------ corridor replay
+RUNNING, POLICY_HOLD, BLOCKED = "running", "held by dispatcher", "held, line blocked"
+
+
+def station_x(resource: str | None, index: dict[str, int]) -> float | None:
+    """Plot position of a resource: a station's index, or the midpoint of the
+    two stations a section joins (``stnA|stnB``). None if unknown."""
+    if not resource:
+        return None
+    if resource in index:
+        return float(index[resource])
+    a, _, b = resource.partition("|")
+    if a in index and b in index:
+        return (index[a] + index[b]) / 2
+    return None
+
+
+def _by_train(events: list[dict]) -> dict[int, list[dict]]:
+    out: dict[int, list[dict]] = {}
+    for e in events:
+        out.setdefault(e["train"], []).append(e)
+    return out
+
+
+def train_lanes(events: list[dict], index: dict[str, int]) -> dict[int, int]:
+    """+1 for trains whose stored station events run towards higher station
+    numbers, -1 otherwise (display lane only)."""
+    lanes = {}
+    for tr, evs in _by_train(events).items():
+        xs = [index[r] for e in evs for r in (e.get("to"), e.get("from"), e.get("at")) if r in index]
+        lanes[tr] = 1 if not xs or xs[-1] >= xs[0] else -1
+    return lanes
+
+
+def replay_positions(events: list[dict], step_s: int) -> pd.DataFrame:
+    """Where each train is at every ``step_s`` of simulated time, read off its
+    **latest stored event** at or before that time (nothing is interpolated or
+    computed): enter/move place it on the event's ``to`` resource, a hold on its
+    ``at`` resource, an exit takes it off the line. State: ``running`` unless
+    that latest event is a hold; a hold the trace marks ``feasible`` (the
+    train could have moved) is a dispatcher's choice, otherwise the line was
+    blocked. Columns: frame_t, train, x, lane, state, resource, event, event_t, reason."""
+    stations = station_order(events)
+    index = {s: k for k, s in enumerate(stations)}
+    lanes = train_lanes(events, index)
+    per = {tr: [e for e in evs if e.get("ev") in ("enter", "move", "hold", "exit")]
+           for tr, evs in _by_train(events).items()}
+    t0 = min((e["t"] for e in events), default=0)
+    t1 = max((e["t"] for e in events), default=0)
+    start = (t0 // step_s) * step_s
+    rows = []
+    cursor = {tr: -1 for tr in per}
+    for ft in range(start, t1 + step_s, step_s):
+        for tr, evs in per.items():
+            k = cursor[tr]
+            while k + 1 < len(evs) and evs[k + 1]["t"] <= ft:
+                k += 1
+            cursor[tr] = k
+            if k < 0:
+                continue
+            e = evs[k]
+            if e["ev"] == "exit":
+                continue
+            res = e.get("at") if e["ev"] == "hold" else e.get("to")
+            x = station_x(res, index)
+            if x is None:
+                continue
+            state = RUNNING if e["ev"] != "hold" else (POLICY_HOLD if e.get("feasible") else BLOCKED)
+            rows.append({"frame_t": ft, "train": tr, "x": x, "lane": lanes[tr], "state": state, "resource": res,
+                         "event": e["ev"], "event_t": e["t"], "reason": e.get("reason", "")})
+    return pd.DataFrame(rows, columns=["frame_t", "train", "x", "lane", "state", "resource", "event", "event_t",
+                                       "reason"])
+
+
+def dispatcher_holds(events: list[dict]) -> pd.DataFrame:
+    """Stored hold events the trace marks ``feasible`` (the dispatcher chose to
+    hold a train that could have moved), placed by station."""
+    stations = station_order(events)
+    index = {s: k for k, s in enumerate(stations)}
+    rows = [{"train": e["train"], "t_s": e["t"], "x": station_x(e.get("at"), index), "resource": e.get("at")}
+            for e in events if e.get("ev") == "hold" and e.get("feasible")]
+    return pd.DataFrame([r for r in rows if r["x"] is not None], columns=["train", "t_s", "x", "resource"])
