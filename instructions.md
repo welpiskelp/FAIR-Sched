@@ -15,7 +15,7 @@ How to install FAIR-Rail on a new machine, check that it works, look at the resu
 | **Bash** | Git Bash on Windows; built in on Linux and macOS | the `.sh` batch scripts for P5, P5b and P6 (optional) |
 | **Docker** | Docker Desktop (Windows, macOS) or Docker Engine (Linux) | the Kafka broker for P7 streaming (optional) |
 | **RAM** | 8 GB is enough; 16 GB is more comfortable | RL training; run at most 2 trainings at a time on 8 GB |
-| **Disk** | about 1.3 GB for the environment, about 0.3 GB for the clone, and up to about 1 GB more if you re-run phases (`results/runs/`) | |
+| **Disk** | about 1.3 GB for the environment, about 0.8 GB for the clone (it includes every run trace and model checkpoint) | |
 
 No GPU is needed: everything runs on the CPU, including PyTorch.
 
@@ -107,7 +107,8 @@ Everything below is already in the repository after `git clone`.
 | Pre-registrations and protocols | `docs/preregistration.md`, `docs/p5_protocol.md`, `docs/p5b_protocol.md`, `docs/p6_protocol.md`, `docs/p7_protocol.md` |
 | Definitions and design | `docs/data_validation.md`, `docs/simulator.md`, `docs/definitions.md`, `docs/baselines.md` |
 | Result tables and figures | `results/p0/` … `results/p7/` |
-| Trained models (selected checkpoints) | `results/p3/ppo/seed*/best_model.zip`, `results/p5/rl/*/seed*/best_model.zip`, `results/p6/rl/*/seed*/best_model.zip` |
+| Trained models | `best_model.zip` (the selected checkpoint, used in every evaluation) and `final_model.zip` (the last checkpoint at 1M steps, not selected) in `results/p3/ppo/seed*/`, `results/p5/rl/*/seed*/` and `results/p6/rl/*/seed*/`; Khadilkar Q-tables in `results/p3/khadilkar/` |
+| Per-run traces and per-train tables | `results/runs/p3` … `results/runs/p7` (2,505 files) |
 | Plan and every dated deviation | `project_plan.md` (§9) |
 
 ### The results UI
@@ -119,16 +120,16 @@ streamlit run ui/app.py
 This opens a browser tab (by default http://localhost:8501). The UI is **read-only**: it only displays stored files.
 - **Without the broker:** the corridor replay, run browser, comparisons and E6 checks all work. The replay uses the sample traces in `results/p7/sample_traces/`.
 - **With the broker running** (section 5.2): the live broker panel shows activity too. Otherwise it reports that no broker is reachable.
-- **Missing per-train tables:** some per-train histograms read tables under `results/runs/`. A fresh clone does not have that folder (section 6), so those panels say the data is not in the checkout.
+- **Per-train panels and replays:** the per-train histograms read the tables under `results/runs/`, and the replay can show any stored trace there, not only the samples. Both are in the clone.
 
 ## 5. Re-run the study
 
 ### 5.1 What a fresh clone contains, and what it does not
 
-- **Tracked:** input data (`data/`), the scenario set, all summary results, figures, decision files, test-access logs, and the **selected** model checkpoints.
-- **Not tracked** (see `.gitignore`): per-run traces and per-train tables under `results/runs/`, the PPO `final_model.zip` files, P5/P6 demonstration files (`demos_*.npz`), and `results/p7/stage.log`. These are large and can be rebuilt.
+- **Tracked:** input data (`data/`), the scenario set, all summary results, figures, decision files, test-access logs, **every model checkpoint** (`best_model.zip` and `final_model.zip`), the Khadilkar Q-tables, and **every run trace and per-train table** under `results/runs/`.
+- **Not tracked** (see `.gitignore`): the warm-start demonstration sets (`results/p5/rl/demos_*.npz`, `results/p6/rl/demos_age.npz`) and `results/p7/stage.log`. The demonstration sets are needed only to retrain a P5b or P6 model from scratch. `demos_age.npz` (419 MB) is over GitHub's 100 MB file limit. To rebuild them: `python -m experiments.p5b_demos` for P5b. `p6_run.sh` builds `demos_age.npz` itself when it is missing.
 
-So the **analysis** scripts (P4, P5 analysis, P6 analysis) need the run traces of their phase first. Run each phase's run scripts before its analysis, in the order below. The analysis scripts write their caches to `results/runs/` themselves.
+**Nobody needs to retrain or re-simulate to use the results.** Every analysis script can run straight away on a fresh clone, because the per-train tables it reads (or the traces it rebuilds them from) are in `results/runs/`. Re-running an analysis overwrites its tracked outputs, so `git diff` shows whether anything changed.
 
 ### 5.2 Optional: start the Kafka broker (P7 only)
 
@@ -201,7 +202,7 @@ docker/             single-node Kafka broker (compose file)
 experiments/        run and analysis scripts, one or more per phase
 docs/               protocols, definitions, gate reports, full PDF report
 tests/              pytest suite
-results/p0–p7/      tracked results; results/runs/ is local only
+results/p0–p7/      tracked results and models; results/runs/ holds every run trace and per-train table
 ```
 
 ## 7. Troubleshooting
@@ -215,5 +216,5 @@ results/p0–p7/      tracked results; results/runs/ is local only
 | `bash: .venv/Scripts/python.exe: not found` (Linux/macOS) | `export PYTHON=.venv/bin/python` before running the `.sh` scripts. |
 | Training is killed or the machine stalls | Lower the parallelism (`… 1` instead of `… 2`). The project's RL runs were done two at a time on 7.7 GB of RAM. |
 | P7 cannot reach Kafka | Start Docker and the broker (section 5.2). Check with `docker ps` that `fairrail-kafka` is running. Use `127.0.0.1`, not `localhost`. |
-| UI panel says data is "not in this checkout" | That panel reads `results/runs/`. Re-run the matching phase (section 5.3) to create it. |
-| Analysis script cannot find traces | Run that phase's run scripts first (section 5.1). |
+| UI panel says data is "not in this checkout" | That panel reads `results/runs/`. Check that the clone is complete (`git status`, `git pull`). If you deleted the files, re-run the matching phase (section 5.3). |
+| Analysis script cannot find traces | They are in `results/runs/` in a complete clone. If they were deleted, run that phase's run scripts first (section 5.3). |

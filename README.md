@@ -86,7 +86,7 @@ src/utils/          run provenance and CSV/JSON logging
 experiments/        analysis and experiment scripts
 docs/               validation, definitions, pre-registration, gate reports
 tests/              pytest suite
-results/            result files (results/p0–p7/ are tracked; results/runs/ and PPO final checkpoints are not)
+results/            result files, all tracked: results/p0–p7/, every run trace and per-train table (results/runs/), and every model checkpoint
 ```
 
 ## Documents

@@ -8,18 +8,14 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Per-run outputs (P1 onward); curated results such as results/p0/ are tracked
-results/runs/
+# Per-run outputs: results/runs/ (traces and per-train tables) is tracked,
+# and so are all model checkpoints (best_model.zip and final_model.zip).
 mlruns/
 
-# PPO final checkpoints (the selected best_model.zip is tracked)
-results/p3/ppo/*/final_model.zip
-results/p5/rl/*/*/final_model.zip
+# Demonstration sets for the RL warm starts (large; rebuildable;
+# results/p6/rl/demos_age.npz is over GitHub's 100 MB file limit)
 results/p5/rl/demos_*.npz
-
-# P6 trained models and demonstrations (large; rebuildable)
-results/p6/rl/*/*/final_model.zip
 results/p6/rl/demos_*.npz
 
-# P7: stage log and local per-run traces
+# P7: broker stage log
 results/p7/stage.log
