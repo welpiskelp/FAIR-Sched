@@ -10,3 +10,6 @@ stable-baselines3==2.9.2      # P3: PPO
 sb3-contrib==2.9.2            # P3: MaskablePPO
 torch==2.15.0                 # P3: CPU build (see above)
 matplotlib==3.11.2            # figures
+confluent-kafka==2.16.2       # P7: Kafka client (R11)
+streamlit==1.68.0             # P7: results UI (R12)
+plotly==7.2.0                # P7: UI charts
