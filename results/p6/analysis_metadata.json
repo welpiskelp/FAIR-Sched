@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "C:\\Users\\HP\\Desktop\\Final Year Projects\\FAIR-Sched\\experiments\\p6.py",
+    "analysis"
+  ],
+  "config": {
+    "harm_min": 0.1,
+    "rate_tol": 0.005,
+    "tau_s": 1200
+  },
+  "created_utc": "2026-12-05T23:21:41+00:00",
+  "data_hashes": {
+    "results/p6/test_runs.csv": "b3ae87bbce5bce5e001f120ffa384abac28432d548d80ae08d992dc6d560a3c4",
+    "results/runs/p6/test_tables.csv.gz": "f7369aad71468a6ac22ccef57ed8d6c54eb9dfbef0e34f3fd9e818cbeb34302d"
+  },
+  "git": {
+    "commit": "e69dd62b74a358ccb0ece8803fb188d0a3df600d",
+    "dirty": true
+  },
+  "label": "simulation, synthetic",
+  "packages": {
+    "gymnasium": "1.4.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "ortools": "9.15.6755",
+    "pandas": "3.1.2",
+    "pytest": "8.3.4",
+    "python": "3.13.11",
+    "sb3-contrib": "2.9.2",
+    "stable-baselines3": "2.9.2",
+    "torch": "2.15.0+cpu"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "scenario_id": null,
+  "seed": null
+}

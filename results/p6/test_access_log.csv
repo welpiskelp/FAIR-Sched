@@ -1,0 +1,2 @@
+utc,phase,n_arms,n_members,n_test_scenarios,protocol_sha256,purpose
+2026-12-05T20:57:20+00:00,P6,56,104,40,2e4b9382a82fe17ccfa831527efa46f70e2b70c14eaee7f6942eb9657f7c4d35,single E5 test evaluation (docs/p6_protocol.md)

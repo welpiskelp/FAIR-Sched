@@ -1,0 +1,10 @@
+C:\Users\HP\Desktop\Final Year Projects\FAIR-Sched\src\fairness\warmstart.py:161: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  ce_sum += float(ce) * len(j)
+{'timesteps': 0, 'mean_J': 1.3193082606303919, 'mean_d': 224.62234011967956, 'frac_starved': 0.5493827160493827, 'mean_total_delay_s': 512937.0, 'completed': 20, 'n': 20, 'score': 1.3193082606303919, 'best': True, 'eval_wall_s': 163.8}
+{'timesteps': 200000, 'mean_J': 5646.5819716555725, 'mean_d': 14748.6760037717, 'frac_starved': 0.8925925925925926, 'mean_total_delay_s': 16265259.0, 'completed': 6, 'n': 20, 'score': 5646.5819716555725, 'best': False, 'eval_wall_s': 626.6}
+{'timesteps': 400000, 'mean_J': 6591.817263265528, 'mean_d': 20135.22884732747, 'frac_starved': 0.8901234567901234, 'mean_total_delay_s': 16395594.0, 'completed': 6, 'n': 20, 'score': 6591.817263265528, 'best': False, 'eval_wall_s': 782.0}
+{'timesteps': 600000, 'mean_J': 4060.4420965936633, 'mean_d': 5636.530609248248, 'frac_starved': 0.7944444444444445, 'mean_total_delay_s': 13510872.0, 'completed': 6, 'n': 20, 'score': 4060.4420965936633, 'best': False, 'eval_wall_s': 590.9}
+{'timesteps': 800000, 'mean_J': 3784.83733960954, 'mean_d': 13956.438274869859, 'frac_starved': 0.8296296296296296, 'mean_total_delay_s': 12763203.0, 'completed': 5, 'n': 20, 'score': 3784.83733960954, 'best': False, 'eval_wall_s': 577.1}
+{'timesteps': 1000000, 'mean_J': 5131.43215084859, 'mean_d': 10968.266623778936, 'frac_starved': 0.8771604938271604, 'mean_total_delay_s': 15884403.0, 'completed': 2, 'n': 20, 'score': 5131.43215084859, 'best': False, 'eval_wall_s': 669.2}
+{'timesteps': 1003520, 'mean_J': 5154.234527916815, 'mean_d': 10433.856242865426, 'frac_starved': 0.8518518518518519, 'mean_total_delay_s': 14832630.0, 'completed': 5, 'n': 20, 'score': 5154.234527916815, 'best': False, 'eval_wall_s': 620.2}

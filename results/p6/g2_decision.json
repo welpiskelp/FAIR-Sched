@@ -1,0 +1,64 @@
+{
+  "bootstrap": {
+    "B": 20000,
+    "seed": 20261204
+  },
+  "checks": {
+    "checker_failures": 0,
+    "deadlocks": 0,
+    "fault_rates_within_tolerance": true,
+    "horizon_runs": 4,
+    "one_factor_per_level": true,
+    "zero_fault_identical": true,
+    "zero_fault_identical_runs": 200,
+    "zero_fault_runs": 200
+  },
+  "label": "simulation, synthetic",
+  "policies_with_harm_per_fault_type": {
+    "duplicates": 0,
+    "latency": 0,
+    "loss": 0,
+    "reorder": 0
+  },
+  "rule": "docs/p6_protocol.md \u00a76",
+  "significant_decreases": [],
+  "significant_increases": [
+    {
+      "fault_type": "latency",
+      "holm_p": 0.003696320712719644,
+      "increase": 0.07826610475617102,
+      "policy_group": "fcfs"
+    },
+    {
+      "fault_type": "reorder",
+      "holm_p": 0.025094726213650147,
+      "increase": 0.04274533413606263,
+      "policy_group": "fcfs"
+    },
+    {
+      "fault_type": "latency",
+      "holm_p": 0.003007746484235852,
+      "increase": 0.0743851229754049,
+      "policy_group": "r7"
+    },
+    {
+      "fault_type": "latency",
+      "holm_p": 0.0024637264183454337,
+      "increase": 0.05449745427116737,
+      "policy_group": "rl"
+    },
+    {
+      "fault_type": "loss",
+      "holm_p": 0.0024637264183454337,
+      "increase": 0.04582311898925151,
+      "policy_group": "rl"
+    },
+    {
+      "fault_type": "reorder",
+      "holm_p": 0.04675002916379421,
+      "increase": 0.028285875919290993,
+      "policy_group": "rl"
+    }
+  ],
+  "verdict_rq3": "partly supported"
+}
