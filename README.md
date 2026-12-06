@@ -19,6 +19,8 @@ A simulation study on the Konkan corridor. It is **not** a real signalling or co
 
 ## Setup
 
+**Full step-by-step instructions** (installing the dependencies, checking the install, viewing results, re-running each phase, troubleshooting): [`instructions.md`](instructions.md). The complete project report is [`docs/FAIR-Rail_Project_Report.pdf`](docs/FAIR-Rail_Project_Report.pdf).
+
 Python ≥ 3.11 (developed on 3.13).
 
 ```bash
