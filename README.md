@@ -14,8 +14,8 @@ A simulation study on the Konkan corridor. It is **not** a real signalling or co
 | P3 | Gymnasium env, FCFS ×3 (D7), MDF, Khadilkar RL port, delay-only PPO, all on all 100 scenarios | Done |
 | P4 | Pre-registration (D8, D9), bias analysis, gate G0 | Done: G0 passed |
 | P5 | R7 fairness heuristic, R8 fairness-aware RL, E3 sweep, E4 ablations, gate G1 | G1 report written (RQ2: partly supported by rule, not in substance); P5b addendum, RL v2 (liveness mask + FCFS warm start): not supported. Approved (owner moved on to P6, 2026-12-06) |
-| P6 | R9 fault wrapper, R10 estimator and age-aware RL, E5 sweeps, gate G2 | G2 report written (RQ3: partly supported; increases significant but below 10%), **awaiting approval** |
-| P7 | See the project plan | Not started |
+| P6 | R9 fault wrapper, R10 estimator and age-aware RL, E5 sweeps, gate G2 | G2 report written (RQ3: partly supported; increases significant but below 10%). Approved 2026-12-06; P0–P6 frozen at tag `p0-p6-frozen` |
+| P7 | R11 Kafka streaming pipeline, R12 results UI, E6 checks (no research claims) | Pipeline, UI and tests done; E6 run pending |
 
 ## Setup
 
@@ -57,6 +57,9 @@ python -m experiments.p5_test_eval 3          # P5 single test evaluation of the
 python -m experiments.p5_analysis             # P5 statistics, target, RQ2 verdict, Pareto figures -> results/p5/
 bash experiments/p5b_run.sh 3                 # P5b end to end: demos must exist (python -m experiments.p5b_demos), trainings, selection, test, analysis -> results/p5b/
 bash experiments/p6_run.sh 3                  # P6 end to end: demos, age-aware RL trainings, single E5 test run, RQ3 analysis -> results/p6/
+docker compose -f docker/kafka-compose.yml up -d   # P7 Kafka broker (Docker Desktop running; 127.0.0.1:9092)
+python -m experiments.p7_stream all 3        # P7 E6: streamed vs in-process, replay, load test (validation only) -> results/p7/
+streamlit run ui/app.py                       # P7 results UI (read-only over stored files)
 ```
 
 ## Layout
@@ -73,12 +76,15 @@ src/baselines/      FCFS, MDF, Khadilkar RL, delay-only PPO             (P3)
 src/envs/           Gymnasium environment (P3); faulty-observation env  (P6)
 src/fairness/       metrics (P2), fairness heuristic and RL             (P5)
 src/faults/         fault channel, belief view / estimator, wrapper     (P6)
-src/streaming/      streaming pipeline                                  (P7, future)
+src/streaming/      Kafka pipeline: schema, fault stage, links           (P7)
+src/ui/             read-only data layer of the results UI               (P7)
+ui/                 Streamlit results UI                                 (P7)
+docker/             single-node Kafka broker (compose file)              (P7)
 src/utils/          run provenance and CSV/JSON logging
 experiments/        analysis and experiment scripts
 docs/               validation, definitions, pre-registration, gate reports
 tests/              pytest suite
-results/            result files (results/p0–p6/ are tracked; results/runs/ and PPO final checkpoints are not)
+results/            result files (results/p0–p7/ are tracked; results/runs/ and PPO final checkpoints are not)
 ```
 
 ## Documents
@@ -95,6 +101,7 @@ results/            result files (results/p0–p6/ are tracked; results/runs/ an
 - [`docs/p5b_protocol.md`](docs/p5b_protocol.md) and [`docs/g1b_report.md`](docs/g1b_report.md): the P5b follow-up on the fairness-aware RL (liveness mask, FCFS warm start) and its addendum verdict.
 - [`docs/p6_protocol.md`](docs/p6_protocol.md): P6 fault model, observation modes, age-aware RL, E5 runs and RQ3 verdict rule (committed before any training or test run).
 - [`docs/g2_report.md`](docs/g2_report.md): the G2 gate report (RQ3 verdict).
+- [`docs/p7_protocol.md`](docs/p7_protocol.md): P7 streaming pipeline, record schema, E6 checks and results UI rules (committed before any E6 run).
 
 ## Rules
 
