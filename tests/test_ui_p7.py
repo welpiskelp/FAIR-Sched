@@ -1,13 +1,13 @@
 """P7 (R12) results UI: shown values equal the stored files; read-only.
 
 Runs ``ui/app.py`` headless with Streamlit's ``AppTest`` and checks, on every
-view and every stored source the UI offers:
+page and every stored source the UI offers:
 
-* every table shown equals the stored file's values (same rows, same columns,
-  same values; dtypes may differ after display serialization);
-* the plotted points are the stored values (fairness–efficiency plot, policy
-  comparison);
-* the "simulation, synthetic" label is shown;
+* every raw table shown equals the stored file's values (same rows, same
+  columns, same values; dtypes may differ after display serialization);
+* plotted points are the stored values (only display units change: seconds
+  shown as hours), and a plain-language "change" is the stored ratio − 1;
+* the "simulation, synthetic" label is shown on every page;
 * there are no buttons, text inputs or other controls that could act on
   anything (filters only).
 """
@@ -29,12 +29,11 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 from src.ui import data as D  # noqa: E402
 
 APP = str(Path(__file__).resolve().parents[1] / "ui" / "app.py")
-VIEWS = ["Corridor replay", "Stored runs", "Delay and waiting", "Fairness against delay", "Policy comparisons",
-         "Streaming pipeline"]
+VIEWS = ["Overview", "Watch a run", "Fairness vs delay", "Unreliable data", "Live streaming", "Raw data"]
 
 
 def _app(view: str) -> AppTest:
-    at = AppTest.from_file(APP, default_timeout=180)
+    at = AppTest.from_file(APP, default_timeout=240)
     at.run()
     at.sidebar.radio[0].set_value(view).run()
     assert not at.exception, [e.value for e in at.exception]
@@ -57,6 +56,19 @@ def _chart_data(at: AppTest, k: int = 0) -> list[dict]:
     return json.loads(at.get("plotly_chart")[k].proto.spec)["data"]
 
 
+def _points(at: AppTest, k: int = 0) -> dict[str, tuple[float, float]]:
+    """{hover label or y label: (x, y)} over the scatter traces of chart k."""
+    out = {}
+    for tr in _chart_data(at, k):
+        if tr.get("type", "scatter") != "scatter":
+            continue
+        xs, ys = _arr(tr.get("x", [])), _arr(tr.get("y", []))
+        names = tr.get("hovertext") or tr.get("text") or ys
+        for n, x, y in zip(names, xs, ys):
+            out[str(n)] = (x, y)
+    return out
+
+
 @pytest.mark.parametrize("view", VIEWS)
 def test_read_only_and_labelled(view):
     at = _app(view)
@@ -66,54 +78,92 @@ def test_read_only_and_labelled(view):
         assert len(at.get(kind)) == 0, (view, kind)
 
 
-def test_run_browser_equals_files():
-    for label, path in D.available(D.RUN_FILES).items():
-        at = _app("Stored runs")
-        at.selectbox[0].set_value(label).run()
-        _same(at.dataframe[0].value, pd.read_csv(path))
-        assert at.metric[0].value == str(len(pd.read_csv(path)))
+def test_raw_data_equals_files():
+    kinds = {"Every run": D.RUN_FILES, "Averages with 95% intervals": D.SUMMARY_FILES,
+             "Statistical comparisons": D.COMPARISON_FILES}
+    for kind, files in kinds.items():
+        for label, path in D.available(files).items():
+            at = _app("Raw data")
+            at.main.radio[0].set_value(kind).run()
+            at.selectbox[0].set_value(label).run()
+            _same(at.dataframe[0].value, pd.read_csv(path))
+            assert at.metric[0].value == str(len(pd.read_csv(path)))
 
 
-def test_run_browser_filter_is_a_row_subset():
+def test_raw_data_filter_is_a_row_subset():
     path = D.RUN_FILES["P6 observation faults (E5), test"]
-    at = _app("Stored runs")
+    at = _app("Raw data")
     at.selectbox[0].set_value("P6 observation faults (E5), test").run()
     at.multiselect[0].set_value(["fcfs|oracle|none"]).run()
     exp = pd.read_csv(path)
     _same(at.dataframe[0].value, exp[exp["policy"] == "fcfs|oracle|none"])
 
 
-def test_summaries_and_plot_equal_files():
-    for label, path in D.available(D.SUMMARY_FILES).items():
-        df = pd.read_csv(path)
-        at = _app("Fairness against delay")
-        at.selectbox[0].set_value(label).run()
-        keep = ["group", "runs"] + [c for m in ("total_delay_s", "starved_1200")
-                                    for c in (m, f"{m}_ci95_lo", f"{m}_ci95_hi")]
-        keep += [c for c in ("horizon", "deadlocks", "completion") if c in df]
-        _same(at.dataframe[0].value, df[keep])
-        pts = _chart_data(at)[0]
-        assert _arr(pts["x"]) == df["total_delay_s"].tolist() and _arr(pts["y"]) == df["starved_1200"].tolist()
-
-        at = _app("Delay and waiting")
-        at.selectbox[0].set_value(label).run()
-        shown = at.dataframe[0].value
-        _same(shown, df[list(shown.columns)])
+def test_overview_points_are_stored_values():
+    a = pd.read_csv(D.SUMMARY_FILES["P5 fairness policies, test"]).set_index("group")
+    b = pd.read_csv(D.SUMMARY_FILES["P5b fairness RL v2, test"]).set_index("group")
+    stored = pd.concat([a.loc[["fcfs_entry_time", "mdf", "khadilkar_rl", "ppo", "heur_t20", "rl_t20"]],
+                        b.loc[["v2_fair"]]])
+    at = _app("Overview")
+    starved, delay = _points(at, 0), _points(at, 1)
+    assert len(starved) == len(stored) == len(delay)
+    for g, r in stored.iterrows():
+        assert starved[D.friendly(g)][0] == r["starved_1200"]
+        assert delay[D.friendly(g)][0] == pytest.approx(r["total_delay_s"] / 3600, rel=1e-12)
 
 
-def test_comparisons_equal_files():
-    for label, path in D.available(D.COMPARISON_FILES).items():
-        df = pd.read_csv(path)
-        at = _app("Policy comparisons")
-        at.selectbox[0].set_value(label).run()
-        _same(at.dataframe[0].value, df)
-        assert _arr(_chart_data(at)[0]["x"]) == df["ratio"].tolist()
+@pytest.mark.parametrize("label", ["P5 fairness policies, test", "P5b fairness RL v2, test"])
+def test_fairness_plot_and_change_table_from_files(label):
+    df = pd.read_csv(D.SUMMARY_FILES[label])
+    at = _app("Fairness vs delay")
+    at.selectbox[0].set_value(label).run()
+    at.toggle[0].set_value(True).run()                       # all groups
+    pts = _points(at, 0)
+    assert len(pts) == len(df)
+    for r in df.itertuples():
+        x, y = pts[D.friendly(r.group)]
+        assert x == pytest.approx(r.total_delay_s / 3600, rel=1e-12) and y == r.starved_1200
+    cmp_file = D.COMPARISON_FILES["P5 (G1) comparisons" if label.startswith("P5 ") else
+                                  "P5b (G1 addendum) comparisons"]
+    cmp = pd.read_csv(cmp_file)
+    cmp = cmp[(cmp["reference"] == "fcfs_entry_time") & cmp["metric"].isin(["starved_1200", "total_delay_s"])]
+    shown = at.dataframe[0].value
+    assert len(shown) == len(cmp)
+    assert shown["Change vs FCFS"].tolist() == [f"{(x - 1) * 100:+.1f}%" for x in cmp["ratio"]]
+    assert shown["Clear difference?"].tolist() == ["yes" if p < 0.05 else "no" for p in cmp["holm_p"]]
 
 
-def test_time_station_shows_stored_train_records():
-    at = _app("Corridor replay")
+def test_train_rows_by_group_keep_stored_values():
+    rows = D.train_rows_by_group("P5 fairness policies, test")
+    src = pd.read_csv(D.TRAIN_TABLES["P5 fairness policies, test"])
+    groups = json.loads(D.GROUP_FILES["P5 fairness policies, test"].read_text(encoding="utf-8"))
+    sub = rows[rows["group"] == "heur_t20"]
+    exp = src[src["policy"].isin(groups["heur_t20"])]
+    assert sub["max_spell_s"].tolist() == exp["max_spell_s"].tolist()
+    base = pd.read_csv(D.BASELINE_TRAIN_TABLE)
+    exp = base[(base["config"] == "study") & (base["split"] == "test") & (base["policy"] == "fcfs_entry_time")]
+    assert rows[rows["group"] == "fcfs_entry_time"]["max_spell_s"].tolist() == exp["max_spell_s"].tolist()
+
+
+def test_unreliable_data_from_files():
+    summ = pd.read_csv(D.SUMMARY_FILES["P6 observation faults (E5), test"]).set_index("group")
+    at = _app("Unreliable data")
+    data = _chart_data(at, 0)
+    fcfs_lat = [tr for tr in data if tr.get("name") == "FCFS" and tr.get("xaxis", "x") == "x"][0]
+    keys = ["fcfs|oracle|none", "fcfs|naive|lat30", "fcfs|naive|lat120"]
+    assert _arr(fcfs_lat["y"]) == summ.loc[keys, "starved_1200"].tolist()
+    cmp = pd.read_csv(D.COMPARISON_FILES["P6 (G2) primary: naive view vs oracle"])
+    shown = at.dataframe[0].value
+    assert len(shown) == len(cmp)
+    assert shown["Change in share starved"].tolist() == [f"{(x - 1) * 100:+.1f}%" for x in cmp["ratio"]]
+    assert shown["Counts as harm (≥ +10%)?"].tolist() == ["yes" if h else "no" for h in cmp["harm"]]
+
+
+def test_watch_a_run_shows_stored_train_records():
+    at = _app("Watch a run")
     folder = at.selectbox[0].value
-    f = Path(at.selectbox[1].value) if not isinstance(at.selectbox[1].value, Path) else at.selectbox[1].value
+    f = at.selectbox[1].value
+    f = Path(f) if not isinstance(f, Path) else f
     f = D.trace_files()[folder][0] if not f.is_absolute() else f
     with gzip.open(f, "rt", encoding="utf-8") as fh:
         trains = [json.loads(x) for x in fh if '"rec":"train"' in x]
@@ -122,16 +172,18 @@ def test_time_station_shows_stored_train_records():
 
 
 def test_streaming_view_equals_files():
-    if not D.STREAM_FILES["runs"].exists():
+    if not D.STREAM_FILES["checks"].exists():
         pytest.skip("E6 not run yet")
-    at = _app("Streaming pipeline")
-    _same(at.dataframe[0].value, pd.read_csv(D.STREAM_FILES["runs"]))
-    if D.STREAM_FILES["load"].exists():
-        _same(at.dataframe[1].value, pd.read_csv(D.STREAM_FILES["load"]))
-    if D.STREAM_FILES["checks"].exists():
-        ck = json.loads(D.STREAM_FILES["checks"].read_text(encoding="utf-8"))
-        e6 = [m for m in at.metric if m.label == "E6 checks"]
-        assert e6 and e6[0].value == ("pass" if ck["pass"] else "FAIL")
+    at = _app("Live streaming")
+    ck = json.loads(D.STREAM_FILES["checks"].read_text(encoding="utf-8"))
+    e6 = [m for m in at.metric if m.label == "E6 checks"]
+    assert e6 and e6[0].value == ("pass" if ck["pass"] else "FAIL")
+    for label, path in (("E6 streamed runs", D.STREAM_FILES["runs"]), ("E6 load test", D.STREAM_FILES["load"])):
+        if path.exists():
+            at = _app("Raw data")
+            at.main.radio[0].set_value("Streaming check (E6)").run()
+            at.selectbox[0].set_value(label).run()
+            _same(at.dataframe[0].value, pd.read_csv(path))
 
 
 def test_replay_positions_come_from_latest_stored_event():

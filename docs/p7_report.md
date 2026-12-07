@@ -99,6 +99,16 @@ This includes the wait until the dispatcher's next decision time, so it is not z
   - written by E6 (`gzip`, `mtime=0`);
   - 4 files, all validation scenario `val-000`.
 
+- **UI simplified after the report (2026-12-06), at the project owner's request** ("simpler, more interpretable"):
+  - **Six pages, each answering one question:** Overview, Watch a run, Fairness vs delay, Unreliable data, Live streaming, Raw data. They replace the six views of §4.
+  - **Plain-language labels:** policy groups, fault levels and measures are relabelled for display (`src/ui/data.py`). Values are unchanged. The only display arithmetic is seconds shown as hours, and a stored ratio shown as a percentage change (ratio − 1).
+  - **Raw data page:** the exact stored tables remain available there.
+  - **Live panel:** it now names the run being streamed and its simulated clock. A new command, `python -m experiments.p7_stream demo`, streams a few runs so the panel has traffic. It writes no result file and is not part of E6.
+  - **Tests:** `tests/test_ui_p7.py` was rewritten for the new pages (17 tests), with the same guarantees:
+    - shown tables equal the stored files;
+    - plotted points are stored values;
+    - every page is labelled and read-only.
+
 ## 6. Not claimed
 
 - P7 adds no research result, no new metric and no new comparison between policies.

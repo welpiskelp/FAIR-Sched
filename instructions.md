@@ -117,10 +117,25 @@ Everything below is already in the repository after `git clone`.
 streamlit run ui/app.py
 ```
 
-This opens a browser tab (by default http://localhost:8501). The UI is **read-only**: it only displays stored files.
-- **Without the broker:** the corridor replay, run browser, comparisons and E6 checks all work. The replay uses the sample traces in `results/p7/sample_traces/`.
-- **With the broker running** (section 5.2): the live broker panel shows activity too. Otherwise it reports that no broker is reachable.
-- **Per-train panels and replays:** the per-train histograms read the tables under `results/runs/`, and the replay can show any stored trace there, not only the samples. Both are in the clone.
+This opens a browser tab (by default http://localhost:8501). The UI is **read-only**: it only displays stored files. It has six pages; start with **Overview**.
+
+| Page | Question it answers |
+|---|---|
+| **Overview** | What did the study find? The three verdicts and the main result in two charts, with a glossary. |
+| **Watch a run** | What does a dispatcher actually do? An animated replay of any stored run (Play / timeline / follow a train). |
+| **Fairness vs delay** | Can a dispatcher be fairer without making everyone later? Each dispatcher on one chart, a plain-words comparison with FCFS, and how long individual trains waited. |
+| **Unreliable data** | Does bad data make the dispatcher less fair? Starvation or delay as each message fault gets worse. |
+| **Live streaming** | Does the Kafka pipeline reproduce the results, and what is the broker doing right now? |
+| **Raw data** | Every stored result file exactly as it is, to check any number. |
+
+A link can open a page directly, for example http://localhost:8501/?page=unreliable-data.
+
+**The live Kafka panel** (on Live streaming) reads the broker every two seconds. It only shows traffic while a streamed run is in progress. To see it move:
+1. start the broker (section 5.2);
+2. open the Live streaming page;
+3. in a second terminal, run `python -m experiments.p7_stream demo` (4 streamed runs of about 20 s each; it writes no result files; `demo 10` for more).
+
+Without the broker, every other page works, and the panel says the broker is not running.
 
 ## 5. Re-run the study
 
@@ -172,6 +187,7 @@ Re-run results go into the same `results/` folders, so `git diff` shows any diff
 | P5b | `python -m experiments.p5b_demos`, then `bash experiments/p5b_run.sh 3` | **hours** (8 trainings of about 50 min, if retrained) | `results/p5b/` |
 | P6 | `bash experiments/p6_run.sh 3` | **5 h or more** (3 trainings of about 1 h 45 min, plus 4,160 test runs) | `results/p6/`, G2 decision |
 | P7 | broker up (section 5.2), then `python -m experiments.p7_stream all 3` | **about 35 min** (2,110 s) | `results/p7/`, E6 checks |
+| | `python -m experiments.p7_stream demo` | about 20 s per run | traffic for the UI's live panel only; writes no results |
 
 **Notes on the RL batch scripts:**
 - **Finished jobs are skipped.** `p5_queue.sh`, `p5b_run.sh` and `p6_run.sh` skip any training whose `run_metadata.json` already exists. On a fresh clone every selected model and its metadata are present, so **the stored models are reused, not retrained.** To retrain a model, delete its folder first (for example `results/p5/rl/fair_l0.25_t20/seed0/`).

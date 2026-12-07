@@ -8,6 +8,7 @@ at the end. Validation scenarios only: the test scenarios are not loaded.
     python -m experiments.p7_stream load              # load test + burst replay -> results/p7/e6_load.csv
     python -m experiments.p7_stream report            # e6_checks.json from the two files
     python -m experiments.p7_stream all [workers]
+    python -m experiments.p7_stream demo [runs]       # a few streamed runs for the UI's live panel; writes no results
 
 No research claim: P7 checks that the pipeline reproduces P6 exactly and
 reports its wall-clock cost. Simulation, synthetic.
@@ -366,9 +367,32 @@ def report() -> int:
     return 0
 
 
+def demo(n: int = 4) -> int:
+    """Stream a few FCFS runs through Kafka so the UI's live panel has traffic
+    to show. Writes no result file (only the stage log); not part of E6."""
+    from src.streaming import KafkaLink, StreamSession
+    sc = _scen_ids()
+    with Stage():
+        link = KafkaLink()
+        for k in range(n):
+            scen_id, level = sc[k % len(sc)], ("none", "lat120")[k % 2]
+            scen, snet, restr = _setup(scen_id)
+            run_id = f"demo-fcfs-{level}-{scen_id}-{uuid.uuid4().hex[:8]}"
+            t0 = time.perf_counter()
+            sess = StreamSession(_sim(snet, restr, scen), E5_LEVELS[level], "estimator",
+                                 fault_seed(scen["seed"], level), link, run_id,
+                                 {"scenario": scen_id, "policy": "fcfs", "level": level})
+            res = sess.run(_policy("fcfs", scen))
+            print(f"demo run {k + 1}/{n}: {scen_id}, faults {level}, status {res.status}, "
+                  f"{time.perf_counter() - t0:.0f} s wall", flush=True)
+    return 0
+
+
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else "all"
     w = int(argv[1]) if len(argv) > 1 else 3
+    if cmd == "demo":
+        return demo(int(argv[1]) if len(argv) > 1 else 4)
     if cmd == "check":
         return check(w)
     if cmd == "load":

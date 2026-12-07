@@ -55,6 +55,8 @@ h3 {{ font-weight: 500 !important; font-size: 1.25rem !important; color: {MUTED}
 [data-testid="stMetricLabel"] p {{ color: {MUTED}; }}
 [data-testid="stCaptionContainer"], .stCaption {{ color: {MUTED}; max-width: 78ch; }}
 .fr-lede {{ font-size: 1.08rem; color: {MUTED}; max-width: 70ch; margin: -0.4rem 0 1.2rem 0; line-height: 1.5; }}
+.fr-verdict {{ font-family: {FONT_COND}; font-size: 1.35rem; font-weight: 600; color: {POLICY_HOLD};
+  text-transform: uppercase; letter-spacing: 0.02em; margin: 0.1rem 0 0.4rem 0; }}
 .fr-key {{ display: flex; flex-wrap: wrap; gap: 1.4rem; margin: 0.2rem 0 0.6rem 0; color: {TEXT}; }}
 .fr-key span {{ display: inline-flex; align-items: center; gap: 0.45rem; }}
 .fr-key i {{ display: inline-block; width: 0.8rem; height: 0.8rem; }}

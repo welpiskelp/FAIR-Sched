@@ -61,7 +61,9 @@ bash experiments/p5b_run.sh 3                 # P5b end to end: demos must exist
 bash experiments/p6_run.sh 3                  # P6 end to end: demos, age-aware RL trainings, single E5 test run, RQ3 analysis -> results/p6/
 docker compose -f docker/kafka-compose.yml up -d   # P7 Kafka broker (Docker Desktop running; 127.0.0.1:9092)
 python -m experiments.p7_stream all 3        # P7 E6: streamed vs in-process, replay, load test (validation only) -> results/p7/
+python -m experiments.p7_stream demo         # P7: a few streamed runs so the UI's live panel shows traffic (writes no results)
 streamlit run ui/app.py                       # P7 results UI (read-only over stored files)
+python experiments/build_figure_report.py --execute  # all report/paper figures (notebooks/report_figures.ipynb -> docs/figures/) and docs/FAIR-Rail_Illustrated_Report.pdf; needs requirements-report.txt
 ```
 
 ## Layout
@@ -105,6 +107,7 @@ results/            result files, all tracked: results/p0–p7/, every run trace
 - [`docs/g2_report.md`](docs/g2_report.md): the G2 gate report (RQ3 verdict).
 - [`docs/p7_protocol.md`](docs/p7_protocol.md): P7 streaming pipeline, record schema, E6 checks and results UI rules (committed before any E6 run).
 - [`docs/p7_report.md`](docs/p7_report.md): P7 results: E6 checks, wall-clock and simulated latency, the results UI.
+- [`docs/FAIR-Rail_Illustrated_Report.pdf`](docs/FAIR-Rail_Illustrated_Report.pdf): the illustrated report, with all 35 figures drawn by [`notebooks/report_figures.ipynb`](notebooks/report_figures.ipynb) from the stored results (PNG and vector PDF of each in `docs/figures/`).
 
 ## Rules
 
