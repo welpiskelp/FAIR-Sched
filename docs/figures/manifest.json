@@ -1,0 +1,250 @@
+{
+  "label": "simulation, synthetic",
+  "figures": [
+    {
+      "id": "fig01_findings_overview",
+      "section": "Summary",
+      "title": "The three findings at a glance",
+      "caption": "RQ1: almost all waiting under the classic heuristics is physical contention, which no reordering of feasible trains can remove. RQ2: neither the urgency heuristic nor any RL variant lowers starvation relative to FCFS. RQ3: a stale view raises delay sharply while starvation rises a little and delay inequality falls.",
+      "width": "full"
+    },
+    {
+      "id": "fig02_headline",
+      "section": "Summary",
+      "title": "Headline result",
+      "caption": "All dispatchers on the 40 held-out test scenarios at tau = 20 min (95% CIs). Down-left is better. FCFS, MDF, Q-learning RL and the R7 heuristic cluster together; every RL variant is either slower and more starving (PPO, R8) or an imperfect copy of FCFS (RL v2).",
+      "width": "half"
+    },
+    {
+      "id": "fig03_study_roadmap",
+      "section": "Study design",
+      "title": "Study roadmap: phases, gates and verdicts",
+      "caption": "Phases P0-P7 and the three pre-registered gates. Work stopped at each gate (diamond) until the owner approved the report. Chips give the recorded verdicts: G0 passed (RQ1), RQ2 was partly supported by the pre-registered rule but not in substance (the P5b addendum: not supported), RQ3 was partly supported, and the P7 engineering check E6 passed.",
+      "width": "full"
+    },
+    {
+      "id": "fig04_system_architecture",
+      "section": "Study design",
+      "title": "System architecture",
+      "caption": "How a run is produced and checked. The simulator advances in integer seconds; every move a policy proposes is validated by the guard on the true state (slot reservation and gridlock check, D4). Under P6 the policy sees the line only through a faulty message channel and a view (dashed). Every run writes a trace that an independent checker validates; metrics read only the trace.",
+      "width": "full"
+    },
+    {
+      "id": "fig05_corridor_and_scenario_locations",
+      "section": "P0-P2: data, simulator, scenarios",
+      "title": "The corridor and the held-out scenario design",
+      "caption": "Top: track capacity at each of the 59 stations (2-6 tracks); every section between them is single track. Bottom: where each of the 100 seeded scenarios places its station-capacity reduction and its section closure. Stations and sections were split once into disjoint train / validation / test location pools, so test disruptions never occur at a location seen in training or selection.",
+      "width": "full"
+    },
+    {
+      "id": "fig06_timetable_stringline",
+      "section": "P0-P2: data, simulator, scenarios",
+      "title": "The desired timetable",
+      "caption": "Every analysed train of the desired Konkan timetable (81 trains over 49.65 h). Each line is one train; slope is speed and flat steps are halts. Where an up and a down line cross between stations, the two trains would need the same single-track section at the same time: the raw timetable has 401 section conflicts, so it is a wish list, not a feasible schedule.",
+      "width": "full"
+    },
+    {
+      "id": "fig07_minruntime_finding",
+      "section": "P0-P2: data, simulator, scenarios",
+      "title": "The MinRunTime finding behind decision D2",
+      "caption": "Left: on 1,639 of 2,624 section traversals the timetabled run time is shorter than the stated minimum. Right: per train, the timetabled time is usually below the minimum over the whole trip. Decision D2 therefore enforces the minimum run and halt times and measures delay against the free-flow time F_i, never against the timetable.",
+      "width": "full"
+    },
+    {
+      "id": "fig08_trip_lengths_and_conflicts",
+      "section": "P0-P2: data, simulator, scenarios",
+      "title": "Trip lengths and timetable conflicts",
+      "caption": "Left: trip lengths of the 81 analysed trains (41 up, 40 down; 1-58 sections). Right: conflicting train pairs per section, in the desired timetable and in the free-flow schedule under the enforced minimum times. Every one of the 58 sections has a conflict, most of them head-on, so dispatching decisions are unavoidable.",
+      "width": "full"
+    },
+    {
+      "id": "fig09_deadlock_avoidance",
+      "section": "P0-P2: data, simulator, scenarios",
+      "title": "Deadlock avoidance: E1 replication and the D4 revision",
+      "caption": "Left: without the notebook's slot reservation, greedy dispatching on Konkan deadlocks in all 10 perturbed timetables; with it, never (reproducing the baseline notebook exactly). Right: on the study scenarios the reservation rule alone still deadlocked 13-14 of 100 runs for every greedy driver; adding the gridlock check (option B, D4 revised) brought this to 0 and cut avoidance holds by 87%.",
+      "width": "full"
+    },
+    {
+      "id": "fig10_cpsat_reference",
+      "section": "P0-P2: data, simulator, scenarios",
+      "title": "CP-SAT reference schedule",
+      "caption": "The conflict-free reference schedule from CP-SAT (objective 239,270 min of arrival lateness, 52.6% gap after the 928 s limit). Compared with Figure 5, trains now wait at stations for opposing traffic so no two use a section at once. It is a reference only: it is never a policy and never the baseline for d_i.",
+      "width": "full"
+    },
+    {
+      "id": "fig11_scenario_parameters",
+      "section": "P0-P2: data, simulator, scenarios",
+      "title": "Scenario parameters by split",
+      "caption": "Each scenario applies all four disruptions: release times compressed by c ~ U(0.70, 1.00), initial delays with probability p ~ U(0.10, 0.30), one station losing a track for 60-240 min, and one section closed for 30-120 min. The splits draw from the same distributions but disjoint seeds and locations.",
+      "width": "full"
+    },
+    {
+      "id": "fig12_anatomy_of_starvation",
+      "section": "Metrics",
+      "title": "Anatomy of delay and starvation",
+      "caption": "One real train from a stored FCFS test run. The gap between its trajectory (blue) and the free-flow trajectory (dashed) is its delay D_i; d_i divides D_i by route length. Red bars mark waiting spells longer than tau = 20 min: one such spell makes the train 'starved'. Grey boxes are the scenario's restrictions. The lower strip classifies each held minute by the guard's reason code; under FCFS nearly all waiting is physical contention or deadlock avoidance, not a dispatcher choice.",
+      "width": "full"
+    },
+    {
+      "id": "fig13_simulated_run_stringline",
+      "section": "Metrics",
+      "title": "A simulated dispatching run",
+      "caption": "The stored FCFS trace of test scenario 000 as a string-line diagram. Black bars are hold spells longer than 20 min; they cluster where opposing flows meet on single-track sections and around the scenario's restrictions (red), not at random trains.",
+      "width": "full"
+    },
+    {
+      "id": "fig14_training_curves",
+      "section": "P3: baselines",
+      "title": "P3 training curves",
+      "caption": "Left: delay-only MaskablePPO under the frozen budget (1M steps, 3 seeds), evaluated on validation every 200k steps. Every seed peaks near 600k steps and then degrades by orders of magnitude; the circled checkpoints were selected. Right: the Q-learning RL table after the adaptation (closure and gridlock rejections not penalised): all 900 episodes complete and J settles.",
+      "width": "full"
+    },
+    {
+      "id": "fig15_baselines_test",
+      "section": "P3: baselines",
+      "title": "Baseline performance on the test split",
+      "caption": "Six baselines on the 40 held-out test scenarios (means over scenarios, scenario-bootstrap 95% CI). The three FCFS tie-breaks, MDF and Q-learning RL are almost indistinguishable: about half of all trains are starved at tau = 20 min and the Gini of delay is near 0.49. Delay-only PPO has 3.6x the delay, driven by its unfinished trains (D8 penalty).",
+      "width": "full"
+    },
+    {
+      "id": "fig16_g0_forest",
+      "section": "P4: bias analysis (RQ1)",
+      "title": "Pre-registered bias effects (gate G0)",
+      "caption": "Per-scenario OLS effects on normalised delay d_i, averaged over the 40 test scenarios. Every baseline meets the length criterion (short trips lose more delay per section) and the tail criterion, so G0 passes. Direction and entry-time effects stay inside the practical size. Off-scale PPO estimates are printed at the axis edge.",
+      "width": "full"
+    },
+    {
+      "id": "fig17_g0_sensitivity",
+      "section": "P4: bias analysis (RQ1)",
+      "title": "Robustness of the G0 pass",
+      "caption": "Which G0 criteria each eligible baseline meets in the primary and each sensitivity analysis. The pass never depends on one analysis: at least one baseline meets a criterion in every row that counts. (*Reservation off is a diagnostic only: every heuristic run deadlocks there, so it does not count for G0.)",
+      "width": "full"
+    },
+    {
+      "id": "fig18_waiting_attribution",
+      "section": "P4: bias analysis (RQ1)",
+      "title": "Why trains wait",
+      "caption": "Left: every held second on the test split classified by the guard's reason. About 94% of heuristic waiting is physical contention and the rest is deadlock avoidance; the work-conserving heuristics never hold a feasible train by choice. Right: a starved train sees only about 1.4 denials under FCFS, against 96 under PPO.",
+      "width": "full"
+    },
+    {
+      "id": "fig19_delay_concentration",
+      "section": "P4: bias analysis (RQ1)",
+      "title": "Delay is concentrated in a tail",
+      "caption": "Left: Lorenz curves of normalised delay over all test trains; the legend gives the pre-registered per-scenario Gini. Right: share of trains whose longest waiting spell exceeds x minutes; reading the curve at x = tau gives the starvation rate. FCFS, MDF and Q-learning RL overlap almost exactly; PPO has a longer tail.",
+      "width": "full"
+    },
+    {
+      "id": "fig20_length_effect",
+      "section": "P4: bias analysis (RQ1)",
+      "title": "The length effect is a normalisation effect (exploratory)",
+      "caption": "Exploratory breakdown by trip length on the test split. Absolute delay grows steadily with trip length, but short trips (1-9 sections) lose a few minutes over very few sections, which gives them the highest delay per section. The pre-registered length effect on d_i is therefore mostly a per-section normalisation effect.",
+      "width": "full"
+    },
+    {
+      "id": "fig21_e3_heuristic_sweep",
+      "section": "P5: fairness mechanisms (RQ2)",
+      "title": "R7 heuristic sweep (E3, validation)",
+      "caption": "Each point is one weight setting (w_wait, w_den, w_move in {0, 1, 4}) of the R7 urgency heuristic, scored on the 20 validation scenarios at its own tau. The cloud sits on and around FCFS; the selected settings (ringed) all use only the consecutive-denials term and are almost indistinguishable from FCFS.",
+      "width": "full"
+    },
+    {
+      "id": "fig22_r8_sweep_and_ablations",
+      "section": "P5: fairness mechanisms (RQ2)",
+      "title": "Fairness-aware RL: lambda sweep and ablations",
+      "caption": "Left: R8 fairness RL on validation (seed 0). Each cell gives total delay relative to FCFS and the starvation rate at that tau; lambda = 1 and 4 mostly collapsed, so lambda = 0.25 was chosen at every tau. Right: E4 ablations on the test split (filled = Holm p < 0.05). The waiting features help slightly within an RL that is worse than FCFS, the penalty makes no detectable difference, and the heuristic beats RL by 12 points.",
+      "width": "full"
+    },
+    {
+      "id": "fig23_pareto_test",
+      "section": "P5: fairness mechanisms (RQ2)",
+      "title": "Starvation against delay on the test split",
+      "caption": "Each dispatcher on the 40 test scenarios (95% bootstrap CIs) at the three thresholds. Better is down and to the left. The R7 heuristic sits on top of FCFS; the R8 RL points lie far to the right and higher. The P5b RL v2 (green, tau = 20 only) reaches FCFS-level delay but not lower starvation.",
+      "width": "full"
+    },
+    {
+      "id": "fig24_g1_comparisons",
+      "section": "P5: fairness mechanisms (RQ2)",
+      "title": "G1 paired comparisons of starvation",
+      "caption": "Relative change in the share of starved trains for each final configuration against the three references (paired over the 40 test scenarios, 95% CIs). Only R7 at tau = 30 meets the -20% target, and only against delay-only PPO. Against FCFS no configuration lowers starvation; the R8 RL raises it.",
+      "width": "full"
+    },
+    {
+      "id": "fig25_warmstart_finetuning",
+      "section": "P5b and post-hoc",
+      "title": "Fine-tuning never improved on the warm start",
+      "caption": "Validation total delay during PPO fine-tuning from the behaviour-cloned FCFS warm start (3 seeds each). For all eleven models the selected checkpoint (circled) is timestep 0, the warm start itself; fine-tuning then drifts to 1.5-40x worse delay. The age-aware RL starts from a weaker, privileged-teacher warm start.",
+      "width": "full"
+    },
+    {
+      "id": "fig26_p5b_test",
+      "section": "P5b and post-hoc",
+      "title": "P5b: what the liveness mask and the warm start each bought",
+      "caption": "Test results at tau = 20 min (95% CIs). The liveness mask cuts RL delay by about a quarter without changing starvation; the FCFS warm start brings RL to FCFS-level delay and full completion, but its starvation stays a few points above FCFS, and the fairness reward adds nothing over v2 delay-only.",
+      "width": "full"
+    },
+    {
+      "id": "fig27_posthoc_any_improvement",
+      "section": "P5b and post-hoc",
+      "title": "Post-hoc 'better in any sense' analysis (not pre-registered)",
+      "caption": "Count of the 14 fairness and delay metrics on which each fairness configuration is significantly better or worse than each reference after Holm correction over all 336 comparisons. Blue = net better, red = net worse. Against FCFS nothing improves on any metric. This analysis was added after the test results were seen and does not replace the verdicts.",
+      "width": "full"
+    },
+    {
+      "id": "fig28_e5_dose_response",
+      "section": "P6: unreliable observations (RQ3)",
+      "title": "E5 dose-response by fault type",
+      "caption": "Starvation (top, 95% CI) and total delay (bottom) as each message fault gets worse, one factor at a time, for the naive view (solid) and the R10 estimator (dashed). Level 0 is the oracle (true state). Starvation moves by a few points at most, while total delay rises steeply under latency and loss. The age-aware RL is shown with the estimator only.",
+      "width": "full"
+    },
+    {
+      "id": "fig29_g2_primary",
+      "section": "P6: unreliable observations (RQ3)",
+      "title": "G2 primary comparisons",
+      "caption": "Change in the share of starved trains (tau = 20 min) at the highest level of each fault type against the oracle, paired over the 40 test scenarios. The colour scale ends at the pre-registered harm size of +10%. Six of the twelve comparisons are significant increases, none reaches +10%: RQ3 is partly supported.",
+      "width": "full"
+    },
+    {
+      "id": "fig30_delay_vs_inequality",
+      "section": "P6: unreliable observations (RQ3)",
+      "title": "Faults raise delay far more than unfairness",
+      "caption": "For FCFS under the naive view, each metric relative to the oracle. Total delay rises by up to 52% (120 s latency) while the Gini of delay falls: a stale view slows the whole line, so every train loses time and delay becomes more equal. Starvation changes by only a few percent.",
+      "width": "full"
+    },
+    {
+      "id": "fig31_p6_mitigation",
+      "section": "P6: unreliable observations (RQ3)",
+      "title": "Mitigation: the estimator and the age-aware RL",
+      "caption": "Left: change in total delay when the R10 estimator replaces the naive view (filled = Holm p < 0.05, 95% CIs). It removes the effect of duplicates and reduces that of reordering, but a late or lost message carries nothing the timetable can predict. Right: the age-aware RL against RL v2 with the estimator, as a ratio: equal without faults, much worse under latency.",
+      "width": "full"
+    },
+    {
+      "id": "fig32_fault_channel",
+      "section": "P6: unreliable observations (RQ3)",
+      "title": "The fault channel and the dispatcher's view",
+      "caption": "Left: configured against realised fault rates over all E5 runs (17 million messages per level). Right: share of train positions the dispatcher's view gets wrong, for FCFS under each fault level, with the naive view and with the R10 estimator; the estimator removes duplicate errors entirely and halves reordering errors.",
+      "width": "full"
+    },
+    {
+      "id": "fig33_streaming_pipeline",
+      "section": "Study design",
+      "title": "P7 streaming pipeline (R11)",
+      "caption": "The Kafka pipeline reproduces the P6 information model: line events go to one topic, a separate fault-stage process applies the same seeded channel and publishes the observed stream, and the dispatcher's view is built from it. Commands are not streamed, so a streamed run can be compared one-to-one with the in-process run.",
+      "width": "full"
+    },
+    {
+      "id": "fig34_e6_checks",
+      "section": "P7: streaming (E6)",
+      "title": "E6: streamed runs reproduce in-process runs",
+      "caption": "Left: every E6 equality check passes; a Kafka-streamed run produces a byte-identical trace (SHA-256) to the in-process run at every fault level, and replays are identical. Right: wall-clock time per run on one laptop (median 2.4 s in-process against 25.7 s streamed).",
+      "width": "full"
+    },
+    {
+      "id": "fig35_e6_latency_throughput",
+      "section": "P7: streaming (E6)",
+      "title": "Streaming latency and throughput",
+      "caption": "Left: wall-clock latency per E6 run (bars = medians): a watermark round trip takes 2.5 ms at the median and transport stays below 70 ms even at the worst run's 99th percentile. Middle: throughput with 1, 2 and 4 concurrent runs. Right: simulated delivery delay, which includes the wait for the dispatcher's next decision (about 90 s with no faults). Wall-clock and simulated times are reported separately.",
+      "width": "full"
+    }
+  ]
+}
